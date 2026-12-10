@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>High-lift devices</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>High-lift devices</h1><p>Trailing-edge flaps increase camber. Fowler motion also increases effective area. Leading-edge devices can delay separation and allow a higher incidence before stall.</p><strong>Stall speed (kt)</strong><canvas width="900" height="370" aria-label="Graph of Stall speed (kt) against New maximum lift coefficient"></canvas><label>New maximum lift coefficient<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>When using a common reference area, the stall speed ratio equals sqrt(old CLmax / new CLmax). Do not count Fowler area twice.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [1.4, 1.412, 1.424, 1.436, 1.448, 1.46, 1.472, 1.484, 1.496, 1.508, 1.52, 1.532, 1.544, 1.556, 1.568, 1.58, 1.5919999999999999, 1.6039999999999999, 1.6159999999999999, 1.628, 1.64, 1.652, 1.664, 1.676, 1.688, 1.7, 1.712, 1.724, 1.736, 1.748, 1.76, 1.772, 1.784, 1.796, 1.8079999999999998, 1.82, 1.8319999999999999, 1.8439999999999999, 1.8559999999999999, 1.8679999999999999, 1.88, 1.892, 1.904, 1.916, 1.928, 1.94, 1.952, 1.964, 1.976, 1.988, 2.0, 2.012, 2.024, 2.036, 2.048, 2.06, 2.072, 2.084, 2.096, 2.108, 2.12, 2.132, 2.144, 2.156, 2.168, 2.18, 2.192, 2.2039999999999997, 2.216, 2.2279999999999998, 2.24, 2.2520000000000002, 2.2640000000000002, 2.276, 2.2880000000000003, 2.3, 2.3120000000000003, 2.324, 2.336, 2.348, 2.3600000000000003, 2.372, 2.3840000000000003, 2.396, 2.408, 2.42, 2.4320000000000004, 2.444, 2.4560000000000004, 2.468, 2.48, 2.492, 2.504, 2.516, 2.528, 2.54, 2.552, 2.564, 2.576, 2.588, 2.6], "y": [[62.0, 61.73598176719317, 61.47530791420298, 61.217908425375946, 60.96371532014235, 60.71266257758981, 60.464686064425784, 60.21972346615038, 59.97771422127185, 59.73859945840703, 59.50232193611837, 59.268825985347995, 59.03805745431733, 58.809963655768414, 58.58449331643022, 58.36159652859994, 58.1412247037354, 57.923330527960594, 57.707867919391894, 57.494791987197466, 57.28405899230733, 57.07562630969605, 56.86945239216407, 56.665496735547954, 56.46371984529333, 56.26408320432787, 56.06654924217499, 55.87108130525216, 55.67764362830022, 55.48620130689348, 55.29672027098237, 55.10916725942325, 54.923509795452084, 54.73971616306091, 54.5577553842382, 54.37759719703581, 54.19921203442757, 54.022571003925634, 53.84764586792297, 53.674409024731474, 53.50283349028686, 53.33289288049274, 53.16456139417774, 52.997813796640536, 52.832625403759195, 52.668972066641864, 52.50683015679726, 52.34617655180431, 52.18698862146117, 52.02924421439472, 51.87292164511268, 51.71799968148109, 51.56445753261068, 51.412274837136636, 51.26143165187644, 51.11190844085181, 50.96368606466076, 50.816745770186664, 50.671069180632024, 50.5266382858645, 50.38343543306407, 50.241443317660085, 50.1006449745477, 49.96102376957357, 49.82256339128115, 49.685247842906136, 49.549061434613414, 49.41398877596668, 49.28001476862266, 49.14712459924211, 49.01530373260987, 48.884537904956936, 48.75481311747734, 48.6261156300334, 48.49843195504265, 48.37174885154062, 48.246053319413114, 48.121332593792644, 47.99757413961325, 47.87476564631882, 47.752895022719265, 47.63195039199031, 47.51192008681158, 47.39279264463915, 47.27455680310745, 47.15720149555699, 47.040715846683504, 46.92508916830479, 46.810310955241306, 46.69637088130728, 46.58325879540846, 46.470964717743406, 46.35947883610505, 46.24879150227932, 46.138893228538, 46.02977468422276, 45.92142669241761, 45.81384022670717, 45.70700640801811, 45.60091650154112, 45.49556191373125]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='New maximum lift coefficient · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Stall speed (kt) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

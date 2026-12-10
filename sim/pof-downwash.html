@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Finite wings and downwash</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Finite wings and downwash</h1><p>A lifting finite wing leaves a trailing vortex system. Downwash tilts the local flow and reduces effective incidence at a given geometric angle.</p><strong>Induced angle (deg)</strong><canvas width="900" height="370" aria-label="Graph of Induced angle (deg) against Lift coefficient"></canvas><label>Lift coefficient<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For small angles, induced angle in radians is approximately CL / (pi e AR). The example uses aspect ratio 8 and efficiency 0.8.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.015, 0.03, 0.045, 0.06, 0.075, 0.09, 0.105, 0.12, 0.135, 0.15, 0.165, 0.18, 0.195, 0.21, 0.225, 0.24, 0.255, 0.27, 0.285, 0.3, 0.315, 0.33, 0.345, 0.36, 0.375, 0.39, 0.405, 0.42, 0.435, 0.45, 0.465, 0.48, 0.495, 0.51, 0.525, 0.54, 0.555, 0.57, 0.585, 0.6, 0.615, 0.63, 0.645, 0.66, 0.675, 0.69, 0.705, 0.72, 0.735, 0.75, 0.765, 0.78, 0.795, 0.81, 0.825, 0.84, 0.855, 0.87, 0.885, 0.9, 0.915, 0.93, 0.945, 0.96, 0.975, 0.99, 1.005, 1.02, 1.035, 1.05, 1.065, 1.08, 1.095, 1.11, 1.125, 1.14, 1.155, 1.17, 1.185, 1.2, 1.215, 1.23, 1.245, 1.26, 1.275, 1.29, 1.305, 1.32, 1.335, 1.35, 1.365, 1.38, 1.395, 1.41, 1.425, 1.44, 1.455, 1.47, 1.485, 1.5], "y": [[0.0, 0.04274487434911125, 0.0854897486982225, 0.12823462304733374, 0.170979497396445, 0.21372437174555625, 0.2564692460946675, 0.29921412044377876, 0.34195899479289, 0.3847038691420013, 0.4274487434911125, 0.4701936178402238, 0.512938492189335, 0.5556833665384463, 0.5984282408875575, 0.6411731152366688, 0.68391798958578, 0.7266628639348912, 0.7694077382840026, 0.8121526126331137, 0.854897486982225, 0.8976423613313362, 0.9403872356804476, 0.9831321100295587, 1.02587698437867, 1.0686218587277814, 1.1113667330768926, 1.1541116074260038, 1.196856481775115, 1.239601356124226, 1.2823462304733375, 1.3250911048224487, 1.36783597917156, 1.4105808535206712, 1.4533257278697824, 1.4960706022188939, 1.538815476568005, 1.5815603509171163, 1.6243052252662273, 1.6670500996153386, 1.70979497396445, 1.7525398483135612, 1.7952847226626725, 1.838029597011784, 1.8807744713608952, 1.9235193457100066, 1.9662642200591174, 2.0090090944082286, 2.05175396875734, 2.0944988431064515, 2.1372437174555627, 2.179988591804674, 2.222733466153785, 2.2654783405028964, 2.3082232148520077, 2.350968089201119, 2.39371296355023, 2.4364578378993413, 2.479202712248452, 2.521947586597564, 2.564692460946675, 2.6074373352957863, 2.6501822096448975, 2.6929270839940083, 2.73567195834312, 2.778416832692231, 2.8211617070413424, 2.863906581390453, 2.906651455739565, 2.949396330088676, 2.9921412044377877, 3.0348860787868985, 3.07763095313601, 3.120375827485121, 3.1631207018342327, 3.205865576183344, 3.2486104505324547, 3.2913553248815663, 3.334100199230677, 3.376845073579789, 3.4195899479289, 3.4623348222780117, 3.5050796966271225, 3.547824570976234, 3.590569445325345, 3.633314319674456, 3.676059194023568, 3.7188040683726786, 3.7615489427217903, 3.804293817070901, 3.847038691420013, 3.889783565769124, 3.9325284401182348, 3.9752733144673464, 4.018018188816457, 4.060763063165569, 4.10350793751468, 4.146252811863792, 4.188997686212903, 4.231742560562014, 4.2744874349111255]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Lift coefficient · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Induced angle (deg) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

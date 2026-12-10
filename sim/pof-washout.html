@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Washout and spanwise loading</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Washout and spanwise loading</h1><p>Imagine looking outboard along a wing. A lower chord setting at the tip gives that section less geometric incidence. This twist can keep the aileron region attached as the root approaches its limiting incidence.</p><strong>Tip incidence (degrees)</strong><canvas width="900" height="370" aria-label="Graph of Tip incidence (degrees) against Washout (degrees)"></canvas><label>Washout (degrees)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Use a fixed root incidence of 12 degrees and uniform incoming flow. Section camber, local downwash and Reynolds number can change which station actually reaches its limiting condition first.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.06, 0.12, 0.18, 0.24, 0.3, 0.36, 0.42, 0.48, 0.54, 0.6, 0.66, 0.72, 0.78, 0.84, 0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.26, 1.32, 1.38, 1.44, 1.5, 1.56, 1.62, 1.68, 1.74, 1.8, 1.86, 1.92, 1.98, 2.04, 2.1, 2.16, 2.22, 2.28, 2.34, 2.4, 2.46, 2.52, 2.58, 2.64, 2.7, 2.76, 2.82, 2.88, 2.94, 3.0, 3.06, 3.12, 3.18, 3.24, 3.3, 3.36, 3.42, 3.48, 3.54, 3.6, 3.66, 3.72, 3.78, 3.84, 3.9, 3.96, 4.02, 4.08, 4.14, 4.2, 4.26, 4.32, 4.38, 4.44, 4.5, 4.56, 4.62, 4.68, 4.74, 4.8, 4.86, 4.92, 4.98, 5.04, 5.1, 5.16, 5.22, 5.28, 5.34, 5.4, 5.46, 5.52, 5.58, 5.64, 5.7, 5.76, 5.82, 5.88, 5.94, 6.0], "y": [[12.0, 11.94, 11.88, 11.82, 11.76, 11.7, 11.64, 11.58, 11.52, 11.46, 11.4, 11.34, 11.28, 11.22, 11.16, 11.1, 11.04, 10.98, 10.92, 10.86, 10.8, 10.74, 10.68, 10.620000000000001, 10.56, 10.5, 10.44, 10.379999999999999, 10.32, 10.26, 10.2, 10.14, 10.08, 10.02, 9.96, 9.9, 9.84, 9.78, 9.72, 9.66, 9.6, 9.54, 9.48, 9.42, 9.36, 9.3, 9.24, 9.18, 9.120000000000001, 9.06, 9.0, 8.94, 8.879999999999999, 8.82, 8.76, 8.7, 8.64, 8.58, 8.52, 8.46, 8.4, 8.34, 8.28, 8.22, 8.16, 8.1, 8.04, 7.98, 7.92, 7.86, 7.8, 7.74, 7.68, 7.62, 7.56, 7.5, 7.44, 7.38, 7.32, 7.26, 7.2, 7.14, 7.08, 7.02, 6.96, 6.9, 6.84, 6.78, 6.72, 6.66, 6.6, 6.54, 6.48, 6.42, 6.36, 6.3, 6.24, 6.18, 6.12, 6.06, 6.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Washout (degrees) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Tip incidence (degrees) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

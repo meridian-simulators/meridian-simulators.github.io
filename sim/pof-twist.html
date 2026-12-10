@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blade twist from root to tip</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Blade twist from root to tip</h1><p>The tip travels through a larger circle in the same time as an inner blade station. The local tangential speed increases with radius. At a given axial flow the inflow angle consequently falls towards the tip.</p><strong>Tangential speed (m/s)</strong><canvas width="900" height="370" aria-label="Graph of Tangential speed (m/s) against Radius (m)"></canvas><label>Radius (m)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Twist lets the designer set a larger blade angle inboard and a smaller angle outboard to approach the desired section incidence. The plotted angular speed is 80 rad/s. Local section flow also includes induced motion.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.3, 0.318, 0.33599999999999997, 0.354, 0.372, 0.39, 0.40800000000000003, 0.426, 0.444, 0.46199999999999997, 0.48, 0.498, 0.516, 0.534, 0.552, 0.5700000000000001, 0.5880000000000001, 0.606, 0.624, 0.642, 0.6599999999999999, 0.678, 0.696, 0.714, 0.732, 0.75, 0.768, 0.786, 0.804, 0.8220000000000001, 0.8400000000000001, 0.8580000000000001, 0.8760000000000001, 0.8939999999999999, 0.9119999999999999, 0.9299999999999999, 0.948, 0.966, 0.984, 1.002, 1.02, 1.038, 1.056, 1.074, 1.092, 1.11, 1.128, 1.1460000000000001, 1.1640000000000001, 1.182, 1.2, 1.218, 1.236, 1.254, 1.272, 1.29, 1.308, 1.326, 1.344, 1.362, 1.3800000000000001, 1.398, 1.4160000000000001, 1.4340000000000002, 1.4520000000000002, 1.47, 1.488, 1.5060000000000002, 1.524, 1.542, 1.56, 1.578, 1.596, 1.614, 1.6320000000000001, 1.6500000000000001, 1.6680000000000001, 1.686, 1.7040000000000002, 1.7220000000000002, 1.74, 1.7580000000000002, 1.776, 1.794, 1.8120000000000003, 1.83, 1.848, 1.8659999999999999, 1.8840000000000001, 1.9020000000000001, 1.9200000000000002, 1.9380000000000002, 1.956, 1.9740000000000002, 1.9920000000000002, 2.01, 2.028, 2.046, 2.064, 2.0820000000000003, 2.1], "y": [[24.0, 25.44, 26.879999999999995, 28.32, 29.759999999999998, 31.200000000000003, 32.64, 34.08, 35.52, 36.959999999999994, 38.4, 39.84, 41.28, 42.72, 44.160000000000004, 45.60000000000001, 47.040000000000006, 48.48, 49.92, 51.36, 52.8, 54.24, 55.67999999999999, 57.12, 58.56, 60.0, 61.44, 62.88, 64.32000000000001, 65.76, 67.2, 68.64000000000001, 70.08000000000001, 71.52, 72.96, 74.39999999999999, 75.84, 77.28, 78.72, 80.16, 81.6, 83.04, 84.48, 85.92, 87.36000000000001, 88.80000000000001, 90.24, 91.68, 93.12, 94.56, 96.0, 97.44, 98.88, 100.32, 101.76, 103.2, 104.64, 106.08000000000001, 107.52000000000001, 108.96000000000001, 110.4, 111.83999999999999, 113.28000000000002, 114.72000000000001, 116.16000000000001, 117.6, 119.03999999999999, 120.48000000000002, 121.92, 123.36, 124.80000000000001, 126.24000000000001, 127.68, 129.12, 130.56, 132.0, 133.44, 134.88, 136.32000000000002, 137.76000000000002, 139.2, 140.64000000000001, 142.08, 143.52, 144.96000000000004, 146.4, 147.84, 149.28, 150.72, 152.16000000000003, 153.60000000000002, 155.04000000000002, 156.48, 157.92000000000002, 159.36, 160.79999999999998, 162.24, 163.67999999999998, 165.12, 166.56000000000003, 168.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Radius (m) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Tangential speed (m/s) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

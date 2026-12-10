@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flight-path geometry</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Flight-path geometry</h1><p>Pitch is measured from the horizon. Angle of attack is measured from the incoming air. A climbing aeroplane can point its nose well above the horizon while its wing meets the air at a modest angle.</p><strong>Angle of attack (deg)</strong><canvas width="900" height="370" aria-label="Graph of Angle of attack (deg) against Flight-path angle (deg)"></canvas><label>Flight-path angle (deg)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For a chord aligned with the pitch reference, alpha = pitch minus air-relative climb angle. Include wing incidence if the reference is the fuselage.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [-5.0, -4.85, -4.7, -4.55, -4.4, -4.25, -4.1, -3.95, -3.8, -3.65, -3.5, -3.35, -3.2, -3.05, -2.9, -2.75, -2.6, -2.45, -2.3, -2.15, -2.0, -1.85, -1.7000000000000002, -1.5499999999999998, -1.4, -1.25, -1.1, -0.9500000000000002, -0.7999999999999998, -0.6500000000000004, -0.5, -0.34999999999999964, -0.20000000000000018, -0.04999999999999982, 0.09999999999999964, 0.25, 0.40000000000000036, 0.5499999999999998, 0.7000000000000002, 0.8499999999999996, 1.0, 1.1500000000000004, 1.2999999999999998, 1.4500000000000002, 1.5999999999999996, 1.75, 1.9000000000000004, 2.05, 2.2, 2.3499999999999996, 2.5, 2.6500000000000004, 2.8, 2.95, 3.0999999999999996, 3.25, 3.4000000000000004, 3.5500000000000007, 3.6999999999999993, 3.8499999999999996, 4.0, 4.15, 4.300000000000001, 4.449999999999999, 4.6, 4.75, 4.9, 5.050000000000001, 5.199999999999999, 5.35, 5.5, 5.65, 5.800000000000001, 5.949999999999999, 6.1, 6.25, 6.4, 6.550000000000001, 6.699999999999999, 6.85, 7.0, 7.15, 7.300000000000001, 7.449999999999999, 7.6, 7.75, 7.9, 8.05, 8.2, 8.35, 8.5, 8.65, 8.8, 8.95, 9.1, 9.25, 9.4, 9.55, 9.7, 9.85, 10.0], "y": [[17.0, 16.85, 16.7, 16.55, 16.4, 16.25, 16.1, 15.95, 15.8, 15.65, 15.5, 15.35, 15.2, 15.05, 14.9, 14.75, 14.6, 14.45, 14.3, 14.15, 14.0, 13.85, 13.7, 13.55, 13.4, 13.25, 13.1, 12.95, 12.8, 12.65, 12.5, 12.35, 12.2, 12.05, 11.9, 11.75, 11.6, 11.45, 11.3, 11.15, 11.0, 10.85, 10.7, 10.55, 10.4, 10.25, 10.1, 9.95, 9.8, 9.65, 9.5, 9.35, 9.2, 9.05, 8.9, 8.75, 8.6, 8.45, 8.3, 8.15, 8.0, 7.85, 7.699999999999999, 7.550000000000001, 7.4, 7.25, 7.1, 6.949999999999999, 6.800000000000001, 6.65, 6.5, 6.35, 6.199999999999999, 6.050000000000001, 5.9, 5.75, 5.6, 5.449999999999999, 5.300000000000001, 5.15, 5.0, 4.85, 4.699999999999999, 4.550000000000001, 4.4, 4.25, 4.1, 3.9499999999999993, 3.8000000000000007, 3.6500000000000004, 3.5, 3.3499999999999996, 3.1999999999999993, 3.0500000000000007, 2.9000000000000004, 2.75, 2.5999999999999996, 2.4499999999999993, 2.3000000000000007, 2.1500000000000004, 2.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Flight-path angle (deg) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Angle of attack (deg) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

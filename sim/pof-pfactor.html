@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Asymmetric blade loading</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Asymmetric blade loading</h1><p>When the propeller axis is inclined to the approaching flow, advancing and retreating portions of the disc can experience different inflow angles. Under positive thrust at positive incidence the descending side can carry the greater load.</p><strong>Yaw moment magnitude (kN m)</strong><canvas width="900" height="370" aria-label="Graph of Yaw moment magnitude (kN m) against Thrust offset (m)"></canvas><label>Thrust offset (m)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>The resultant thrust line then moves sideways. This is P-factor. Its direction depends on the observer and rotation convention. The example uses 8 kN total thrust and varies only the offset of its resultant.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.004, 0.008, 0.012000000000000002, 0.016, 0.02, 0.024000000000000004, 0.028000000000000004, 0.032, 0.036000000000000004, 0.04, 0.044000000000000004, 0.04800000000000001, 0.052000000000000005, 0.05600000000000001, 0.06, 0.064, 0.068, 0.07200000000000001, 0.07600000000000001, 0.08, 0.084, 0.08800000000000001, 0.09200000000000001, 0.09600000000000002, 0.1, 0.10400000000000001, 0.10800000000000001, 0.11200000000000002, 0.11600000000000002, 0.12, 0.124, 0.128, 0.132, 0.136, 0.14, 0.14400000000000002, 0.14800000000000002, 0.15200000000000002, 0.15600000000000003, 0.16, 0.16400000000000003, 0.168, 0.172, 0.17600000000000002, 0.18, 0.18400000000000002, 0.188, 0.19200000000000003, 0.196, 0.2, 0.20400000000000001, 0.20800000000000002, 0.21200000000000002, 0.21600000000000003, 0.22, 0.22400000000000003, 0.228, 0.23200000000000004, 0.23600000000000002, 0.24, 0.24400000000000002, 0.248, 0.252, 0.256, 0.26, 0.264, 0.268, 0.272, 0.276, 0.28, 0.28400000000000003, 0.28800000000000003, 0.29200000000000004, 0.29600000000000004, 0.3, 0.30400000000000005, 0.308, 0.31200000000000006, 0.316, 0.32, 0.324, 0.32800000000000007, 0.332, 0.336, 0.34, 0.344, 0.34800000000000003, 0.35200000000000004, 0.35600000000000004, 0.36, 0.364, 0.36800000000000005, 0.37200000000000005, 0.376, 0.38, 0.38400000000000006, 0.38800000000000007, 0.392, 0.396, 0.4], "y": [[0.0, 0.032, 0.064, 0.09600000000000002, 0.128, 0.16, 0.19200000000000003, 0.22400000000000003, 0.256, 0.28800000000000003, 0.32, 0.35200000000000004, 0.38400000000000006, 0.41600000000000004, 0.44800000000000006, 0.48, 0.512, 0.544, 0.5760000000000001, 0.6080000000000001, 0.64, 0.672, 0.7040000000000001, 0.7360000000000001, 0.7680000000000001, 0.8, 0.8320000000000001, 0.8640000000000001, 0.8960000000000001, 0.9280000000000002, 0.96, 0.992, 1.024, 1.056, 1.088, 1.12, 1.1520000000000001, 1.1840000000000002, 1.2160000000000002, 1.2480000000000002, 1.28, 1.3120000000000003, 1.344, 1.376, 1.4080000000000001, 1.44, 1.4720000000000002, 1.504, 1.5360000000000003, 1.568, 1.6, 1.6320000000000001, 1.6640000000000001, 1.6960000000000002, 1.7280000000000002, 1.76, 1.7920000000000003, 1.824, 1.8560000000000003, 1.8880000000000001, 1.92, 1.9520000000000002, 1.984, 2.016, 2.048, 2.08, 2.112, 2.144, 2.176, 2.208, 2.24, 2.2720000000000002, 2.3040000000000003, 2.3360000000000003, 2.3680000000000003, 2.4, 2.4320000000000004, 2.464, 2.4960000000000004, 2.528, 2.56, 2.592, 2.6240000000000006, 2.656, 2.688, 2.72, 2.752, 2.7840000000000003, 2.8160000000000003, 2.8480000000000003, 2.88, 2.912, 2.9440000000000004, 2.9760000000000004, 3.008, 3.04, 3.0720000000000005, 3.1040000000000005, 3.136, 3.168, 3.2]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Thrust offset (m) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Yaw moment magnitude (kN m) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

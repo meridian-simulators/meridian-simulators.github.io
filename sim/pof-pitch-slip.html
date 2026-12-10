@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pitch, advance and slip</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Pitch, advance and slip</h1><p>Trace one turn of a screw thread. Its axial travel is fixed by its geometry. A propeller moves through air, so its distance through the air per turn also depends on forward speed and rotational speed.</p><strong>Advance per revolution (m)</strong><canvas width="900" height="370" aria-label="Graph of Advance per revolution (m) against True airspeed (m/s)"></canvas><label>True airspeed (m/s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>At a chosen blade radius r, geometric pitch is 2πr tan β, where β is measured from the plane of rotation. Effective pitch is TAS divided by revolutions per second. The graph compares actual advance (blue) with 2 m geometric pitch (rust) at 30 rev/s.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.72, 1.44, 2.16, 2.88, 3.6, 4.32, 5.04, 5.76, 6.48, 7.2, 7.92, 8.64, 9.36, 10.08, 10.8, 11.52, 12.24, 12.96, 13.68, 14.4, 15.12, 15.84, 16.56, 17.28, 18.0, 18.72, 19.44, 20.16, 20.88, 21.6, 22.32, 23.04, 23.76, 24.48, 25.2, 25.92, 26.64, 27.36, 28.08, 28.8, 29.52, 30.24, 30.96, 31.68, 32.4, 33.12, 33.84, 34.56, 35.28, 36.0, 36.72, 37.44, 38.16, 38.88, 39.6, 40.32, 41.04, 41.76, 42.48, 43.2, 43.92, 44.64, 45.36, 46.08, 46.8, 47.52, 48.24, 48.96, 49.68, 50.4, 51.12, 51.84, 52.56, 53.28, 54.0, 54.72, 55.44, 56.16, 56.88, 57.6, 58.32, 59.04, 59.76, 60.48, 61.2, 61.92, 62.64, 63.36, 64.08, 64.8, 65.52, 66.24, 66.96, 67.68, 68.4, 69.12, 69.84, 70.56, 71.28, 72.0], "y": [[0.0, 0.024, 0.048, 0.07200000000000001, 0.096, 0.12000000000000001, 0.14400000000000002, 0.168, 0.192, 0.21600000000000003, 0.24000000000000002, 0.264, 0.28800000000000003, 0.312, 0.336, 0.36000000000000004, 0.384, 0.40800000000000003, 0.43200000000000005, 0.456, 0.48000000000000004, 0.504, 0.528, 0.5519999999999999, 0.5760000000000001, 0.6, 0.624, 0.648, 0.672, 0.696, 0.7200000000000001, 0.744, 0.768, 0.792, 0.8160000000000001, 0.84, 0.8640000000000001, 0.888, 0.912, 0.9359999999999999, 0.9600000000000001, 0.984, 1.008, 1.032, 1.056, 1.0799999999999998, 1.1039999999999999, 1.1280000000000001, 1.1520000000000001, 1.176, 1.2, 1.224, 1.248, 1.2719999999999998, 1.296, 1.32, 1.344, 1.3679999999999999, 1.392, 1.416, 1.4400000000000002, 1.464, 1.488, 1.512, 1.536, 1.5599999999999998, 1.584, 1.608, 1.6320000000000001, 1.656, 1.68, 1.704, 1.7280000000000002, 1.752, 1.776, 1.8, 1.824, 1.8479999999999999, 1.8719999999999999, 1.8960000000000001, 1.9200000000000002, 1.944, 1.968, 1.992, 2.016, 2.04, 2.064, 2.088, 2.112, 2.136, 2.1599999999999997, 2.1839999999999997, 2.2079999999999997, 2.2319999999999998, 2.2560000000000002, 2.2800000000000002, 2.3040000000000003, 2.3280000000000003, 2.352, 2.376, 2.4], [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='True airspeed (m/s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Advance per revolution (m) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

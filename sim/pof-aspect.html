@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aspect ratio and span loading</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Aspect ratio and span loading</h1><p>Look from root to tip. A longer span can distribute the required lift over a wider stream of air, reducing the induced velocity needed for that lift. The spanwise distribution still matters.</p><strong>Aspect ratio</strong><canvas width="900" height="370" aria-label="Graph of Aspect ratio against Span (m)"></canvas><label>Span (m)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>The example holds area at 30 m². Aspect ratio compares span with area divided by span. Comparing wings at the same coefficient also requires checking span efficiency before predicting drag.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [8.0, 8.16, 8.32, 8.48, 8.64, 8.8, 8.96, 9.120000000000001, 9.28, 9.44, 9.6, 9.76, 9.92, 10.08, 10.24, 10.4, 10.56, 10.72, 10.879999999999999, 11.04, 11.2, 11.36, 11.52, 11.68, 11.84, 12.0, 12.16, 12.32, 12.48, 12.64, 12.8, 12.96, 13.120000000000001, 13.280000000000001, 13.440000000000001, 13.6, 13.76, 13.92, 14.08, 14.24, 14.4, 14.559999999999999, 14.719999999999999, 14.879999999999999, 15.04, 15.2, 15.36, 15.52, 15.68, 15.84, 16.0, 16.16, 16.32, 16.48, 16.64, 16.8, 16.96, 17.119999999999997, 17.28, 17.439999999999998, 17.6, 17.759999999999998, 17.92, 18.08, 18.240000000000002, 18.4, 18.560000000000002, 18.72, 18.880000000000003, 19.04, 19.2, 19.36, 19.52, 19.68, 19.84, 20.0, 20.16, 20.32, 20.48, 20.64, 20.8, 20.96, 21.119999999999997, 21.28, 21.439999999999998, 21.6, 21.759999999999998, 21.92, 22.08, 22.240000000000002, 22.4, 22.560000000000002, 22.72, 22.880000000000003, 23.04, 23.2, 23.36, 23.52, 23.68, 23.84, 24.0], "y": [[2.1333333333333333, 2.21952, 2.3074133333333338, 2.3970133333333337, 2.4883200000000003, 2.5813333333333337, 2.676053333333334, 2.7724800000000007, 2.870613333333333, 2.970453333333333, 3.072, 3.175253333333333, 3.2802133333333336, 3.38688, 3.4952533333333333, 3.6053333333333337, 3.7171200000000004, 3.830613333333334, 3.9458133333333327, 4.06272, 4.181333333333333, 4.301653333333333, 4.42368, 4.547413333333333, 4.672853333333333, 4.8, 4.9288533333333335, 5.0594133333333335, 5.191680000000001, 5.325653333333334, 5.461333333333334, 5.598720000000001, 5.737813333333334, 5.878613333333334, 6.021120000000001, 6.165333333333333, 6.311253333333332, 6.45888, 6.6082133333333335, 6.759253333333334, 6.912000000000001, 7.066453333333332, 7.2226133333333316, 7.3804799999999995, 7.540053333333333, 7.701333333333333, 7.86432, 8.029013333333333, 8.195413333333333, 8.36352, 8.533333333333333, 8.704853333333334, 8.87808, 9.053013333333332, 9.229653333333335, 9.408, 9.588053333333335, 9.76981333333333, 9.953280000000001, 10.13845333333333, 10.325333333333335, 10.513919999999997, 10.704213333333335, 10.89621333333333, 11.089920000000003, 11.285333333333332, 11.482453333333336, 11.681279999999997, 11.881813333333335, 12.084053333333333, 12.288, 12.493653333333333, 12.701013333333332, 12.910079999999999, 13.120853333333335, 13.333333333333334, 13.54752, 13.763413333333334, 13.981013333333333, 14.200320000000001, 14.421333333333335, 14.644053333333336, 14.868479999999996, 15.094613333333335, 15.32245333333333, 15.552000000000001, 15.783253333333331, 16.016213333333337, 16.25088, 16.487253333333335, 16.72533333333333, 16.965120000000002, 17.206613333333333, 17.44981333333334, 17.69472, 17.941333333333333, 18.189653333333332, 18.43968, 18.691413333333333, 18.944853333333334, 19.2]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Span (m) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Aspect ratio · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

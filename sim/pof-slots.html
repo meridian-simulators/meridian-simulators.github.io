@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slats, slots and boundary-layer control</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Slats, slots and boundary-layer control</h1><p>A forward slat creates a second lifting element. Its interaction with the main element changes suction and pressure recovery. Fresh flow entering the slot helps the rear element negotiate a greater change in flow direction.</p><strong>Maximum lift (kN)</strong><canvas width="900" height="370" aria-label="Graph of Maximum lift (kN) against Maximum lift coefficient"></canvas><label>Maximum lift coefficient<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>A trailing-edge flap adds camber. A Fowler motion can also add area. A slat commonly extends the useful incidence range. Compare the complete lift curves before predicting the angle at maximum lift. Here dynamic pressure is 900 Pa and reference area is 20 m².</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [1.0, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12, 1.1400000000000001, 1.16, 1.18, 1.2, 1.22, 1.24, 1.26, 1.28, 1.3, 1.32, 1.34, 1.3599999999999999, 1.38, 1.4, 1.42, 1.44, 1.46, 1.48, 1.5, 1.52, 1.54, 1.56, 1.58, 1.6, 1.62, 1.6400000000000001, 1.6600000000000001, 1.6800000000000002, 1.7, 1.72, 1.74, 1.76, 1.78, 1.8, 1.8199999999999998, 1.8399999999999999, 1.8599999999999999, 1.88, 1.9, 1.92, 1.94, 1.96, 1.98, 2.0, 2.02, 2.04, 2.06, 2.08, 2.1, 2.12, 2.1399999999999997, 2.16, 2.1799999999999997, 2.2, 2.2199999999999998, 2.24, 2.26, 2.2800000000000002, 2.3, 2.3200000000000003, 2.34, 2.3600000000000003, 2.38, 2.4, 2.42, 2.44, 2.46, 2.48, 2.5, 2.52, 2.54, 2.56, 2.58, 2.6, 2.62, 2.6399999999999997, 2.66, 2.6799999999999997, 2.7, 2.7199999999999998, 2.74, 2.76, 2.7800000000000002, 2.8, 2.8200000000000003, 2.84, 2.8600000000000003, 2.88, 2.9, 2.92, 2.94, 2.96, 2.98, 3.0], "y": [[18.0, 18.36, 18.72, 19.080000000000002, 19.44, 19.8, 20.160000000000004, 20.520000000000003, 20.88, 21.24, 21.599999999999998, 21.96, 22.32, 22.68, 23.04, 23.400000000000002, 23.76, 24.12, 24.479999999999997, 24.839999999999996, 25.2, 25.56, 25.919999999999998, 26.28, 26.64, 27.0, 27.36, 27.72, 28.080000000000002, 28.44, 28.8, 29.160000000000004, 29.520000000000003, 29.880000000000003, 30.240000000000002, 30.599999999999998, 30.96, 31.32, 31.68, 32.04, 32.4, 32.76, 33.12, 33.48, 33.839999999999996, 34.199999999999996, 34.56, 34.92, 35.28, 35.64, 36.0, 36.36, 36.72, 37.08, 37.44, 37.800000000000004, 38.160000000000004, 38.519999999999996, 38.88, 39.239999999999995, 39.6, 39.959999999999994, 40.32000000000001, 40.67999999999999, 41.040000000000006, 41.4, 41.760000000000005, 42.12, 42.480000000000004, 42.839999999999996, 43.199999999999996, 43.56, 43.92, 44.28, 44.64, 45.0, 45.36, 45.72, 46.08, 46.44, 46.800000000000004, 47.160000000000004, 47.519999999999996, 47.88, 48.239999999999995, 48.6, 48.959999999999994, 49.32000000000001, 49.67999999999999, 50.040000000000006, 50.4, 50.760000000000005, 51.12, 51.480000000000004, 51.839999999999996, 52.199999999999996, 52.56, 52.92, 53.28, 53.64, 54.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Maximum lift coefficient · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Maximum lift (kN) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

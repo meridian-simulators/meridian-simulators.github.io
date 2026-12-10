@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mach number and temperature</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Mach number and temperature</h1><p>A pressure disturbance travels at the local speed of sound. The same true airspeed therefore represents a higher Mach number in colder air.</p><strong>Mach at 230 m/s</strong><canvas width="900" height="370" aria-label="Graph of Mach at 230 m/s against Static temperature (K)"></canvas><label>Static temperature (K)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For dry air, a = sqrt(1.4 × 287 × T) in m/s with T in kelvins. Mach = TAS / a.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [210.0, 210.9, 211.8, 212.7, 213.6, 214.5, 215.4, 216.3, 217.2, 218.1, 219.0, 219.9, 220.8, 221.7, 222.6, 223.5, 224.4, 225.3, 226.2, 227.1, 228.0, 228.9, 229.8, 230.7, 231.6, 232.5, 233.4, 234.3, 235.2, 236.1, 237.0, 237.9, 238.8, 239.7, 240.6, 241.5, 242.4, 243.3, 244.2, 245.1, 246.0, 246.9, 247.8, 248.7, 249.6, 250.5, 251.4, 252.3, 253.2, 254.1, 255.0, 255.9, 256.8, 257.7, 258.6, 259.5, 260.4, 261.3, 262.2, 263.1, 264.0, 264.9, 265.8, 266.7, 267.6, 268.5, 269.4, 270.3, 271.2, 272.1, 273.0, 273.9, 274.8, 275.7, 276.6, 277.5, 278.4, 279.3, 280.2, 281.1, 282.0, 282.9, 283.8, 284.7, 285.6, 286.5, 287.4, 288.3, 289.2, 290.1, 291.0, 291.9, 292.8, 293.7, 294.6, 295.5, 296.4, 297.3, 298.2, 299.1, 300.0], "y": [[0.7917958523123743, 0.7901045812057579, 0.7884241016402566, 0.7867542993387482, 0.7850950617111611, 0.7834462778225852, 0.7818078383621196, 0.7801796356124328, 0.7785615634200169, 0.7769535171661187, 0.7753553937383274, 0.7737670915028039, 0.7721885102771313, 0.7706195513037746, 0.7690601172241293, 0.7675101120531459, 0.7659694411545154, 0.7644380112163992, 0.7629157302276924, 0.761402507454803, 0.7598982534189375, 0.7584028798738768, 0.7569162997842322, 0.7554384273041691, 0.7539691777565823, 0.752508467612721, 0.7510562144722402, 0.7496123370436789, 0.748176755125346, 0.7467493895866094, 0.7453301623495756, 0.7439189963711509, 0.7425158156254748, 0.7411205450867162, 0.7397331107122245, 0.7383534394260262, 0.7369814591026583, 0.7356170985513314, 0.734260287500414, 0.7329109565822308, 0.7315690373181661, 0.7302344621040677, 0.7289071641959411, 0.7275870776959298, 0.7262741375385732, 0.7249682794773366, 0.7236694400714073, 0.7223775566727477, 0.7210925674134057, 0.7198144111930673, 0.7185430276668567, 0.7172783572333679, 0.7160203410229297, 0.7147689208860962, 0.7135240393823562, 0.7122856397690606, 0.7110536659905581, 0.7098280626675382, 0.7086087750865757, 0.7073957491898709, 0.7061889315651843, 0.7049882694359566, 0.7037937106516164, 0.7026052036780651, 0.7014226975883389, 0.7002461420534442, 0.699075487333359, 0.6979106842682025, 0.6967516842695629, 0.6955984393119851, 0.6944509019246119, 0.6933090251829772, 0.6921727627009462, 0.6910420686228012, 0.6899168976154684, 0.688797204860885, 0.6876829460484993, 0.6865740773679074, 0.6854705555016168, 0.68437233761794, 0.6832793813640117, 0.6821916448589275, 0.681109086687005, 0.6800316658911593, 0.6789593419663952, 0.6778920748534114, 0.6768298249323145, 0.6757725530164415, 0.6747202203462888, 0.6736727885835428, 0.6726302198052149, 0.671592476497873, 0.6705595215519735, 0.6695313182562869, 0.6685078302924179, 0.6674890217294175, 0.6664748570184843, 0.6654653009877554, 0.6644603188371828, 0.663459876133495, 0.6624639388052419]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Static temperature (K) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Mach at 230 m/s · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Neutral point and manoeuvre point</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Neutral point and manoeuvre point</h1><p>Move the centre of gravity aft and the restoring tendency for an incidence disturbance generally weakens. The neutral point concerns this static derivative. A pull-up also involves pitch rate and the changing local flow at the tail.</p><strong>Extra pull force (N)</strong><canvas width="900" height="370" aria-label="Graph of Extra pull force (N) against Normal load factor"></canvas><label>Normal load factor<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>The manoeuvre point concerns the vanishing control gradient with load factor for the specified control condition. Stick-fixed and stick-free definitions differ. This illustrative force gradient is 30 N per additional g above one g.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [1.0, 1.02, 1.04, 1.06, 1.08, 1.1, 1.12, 1.1400000000000001, 1.16, 1.18, 1.2, 1.22, 1.24, 1.26, 1.28, 1.3, 1.32, 1.34, 1.3599999999999999, 1.38, 1.4, 1.42, 1.44, 1.46, 1.48, 1.5, 1.52, 1.54, 1.56, 1.58, 1.6, 1.62, 1.6400000000000001, 1.6600000000000001, 1.6800000000000002, 1.7, 1.72, 1.74, 1.76, 1.78, 1.8, 1.8199999999999998, 1.8399999999999999, 1.8599999999999999, 1.88, 1.9, 1.92, 1.94, 1.96, 1.98, 2.0, 2.02, 2.04, 2.06, 2.08, 2.1, 2.12, 2.1399999999999997, 2.16, 2.1799999999999997, 2.2, 2.2199999999999998, 2.24, 2.26, 2.2800000000000002, 2.3, 2.3200000000000003, 2.34, 2.3600000000000003, 2.38, 2.4, 2.42, 2.44, 2.46, 2.48, 2.5, 2.52, 2.54, 2.56, 2.58, 2.6, 2.62, 2.6399999999999997, 2.66, 2.6799999999999997, 2.7, 2.7199999999999998, 2.74, 2.76, 2.7800000000000002, 2.8, 2.8200000000000003, 2.84, 2.8600000000000003, 2.88, 2.9, 2.92, 2.94, 2.96, 2.98, 3.0], "y": [[0.0, 0.6000000000000005, 1.200000000000001, 1.8000000000000016, 2.400000000000002, 3.0000000000000027, 3.600000000000003, 4.200000000000004, 4.799999999999997, 5.399999999999999, 5.999999999999998, 6.6, 7.199999999999999, 7.800000000000001, 8.4, 9.000000000000002, 9.600000000000001, 10.200000000000003, 10.799999999999997, 11.399999999999997, 11.999999999999996, 12.599999999999998, 13.2, 13.799999999999999, 14.399999999999999, 15.0, 15.600000000000001, 16.200000000000003, 16.8, 17.400000000000002, 18.000000000000004, 18.6, 19.200000000000003, 19.800000000000004, 20.400000000000006, 21.0, 21.599999999999998, 22.2, 22.8, 23.400000000000002, 24.0, 24.599999999999994, 25.199999999999996, 25.799999999999997, 26.4, 26.999999999999996, 27.599999999999998, 28.2, 28.799999999999997, 29.4, 30.0, 30.6, 31.200000000000003, 31.8, 32.400000000000006, 33.0, 33.6, 34.19999999999999, 34.800000000000004, 35.39999999999999, 36.00000000000001, 36.599999999999994, 37.2, 37.8, 38.400000000000006, 38.99999999999999, 39.60000000000001, 40.199999999999996, 40.80000000000001, 41.4, 42.0, 42.599999999999994, 43.199999999999996, 43.8, 44.4, 45.0, 45.6, 46.2, 46.800000000000004, 47.400000000000006, 48.0, 48.6, 49.19999999999999, 49.800000000000004, 50.39999999999999, 51.00000000000001, 51.599999999999994, 52.2, 52.8, 53.400000000000006, 53.99999999999999, 54.60000000000001, 55.199999999999996, 55.80000000000001, 56.4, 57.0, 57.599999999999994, 58.199999999999996, 58.8, 59.4, 60.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Normal load factor · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Extra pull force (N) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

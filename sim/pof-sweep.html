@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sweep and critical Mach</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Sweep and critical Mach</h1><p>Flow accelerates over the upper surface. It can become locally sonic even when the aeroplane is subsonic. Sweep reduces the incoming velocity component perpendicular to the leading edge.</p><strong>Normal Mach component</strong><canvas width="900" height="370" aria-label="Graph of Normal Mach component against Sweep (deg)"></canvas><label>Sweep (deg)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For this geometric comparison Mn = M cos(sweep). It is a component, not an exact predictor of critical Mach.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.45, 0.9, 1.35, 1.8, 2.25, 2.7, 3.15, 3.6, 4.05, 4.5, 4.95, 5.4, 5.85, 6.3, 6.75, 7.2, 7.65, 8.1, 8.55, 9.0, 9.45, 9.9, 10.35, 10.8, 11.25, 11.7, 12.15, 12.6, 13.05, 13.5, 13.95, 14.4, 14.85, 15.3, 15.75, 16.2, 16.65, 17.1, 17.55, 18.0, 18.45, 18.9, 19.35, 19.8, 20.25, 20.7, 21.15, 21.6, 22.05, 22.5, 22.95, 23.4, 23.85, 24.3, 24.75, 25.2, 25.65, 26.1, 26.55, 27.0, 27.45, 27.9, 28.35, 28.8, 29.25, 29.7, 30.15, 30.6, 31.05, 31.5, 31.95, 32.4, 32.85, 33.3, 33.75, 34.2, 34.65, 35.1, 35.55, 36.0, 36.45, 36.9, 37.35, 37.8, 38.25, 38.7, 39.15, 39.6, 40.05, 40.5, 40.95, 41.4, 41.85, 42.3, 42.75, 43.2, 43.65, 44.1, 44.55, 45.0], "y": [[0.8, 0.7999753261158318, 0.7999013059853285, 0.7997779441744005, 0.7996052482925853, 0.7993832289925784, 0.7991118999695761, 0.7987912779604304, 0.7984213827426173, 0.7980022371330161, 0.7975338669865024, 0.7970163011943531, 0.796449571682464, 0.7958337134093812, 0.7951687643641439, 0.7944547655639411, 0.7936917610515823, 0.79287979789278, 0.7920189261732461, 0.7911091989956037, 0.7901506724761103, 0.7891434057411963, 0.7880874609238191, 0.7869829031596288, 0.785829800582951, 0.7846282243225844, 0.7833782484974127, 0.7820799502118326, 0.780733409550998, 0.7793387095758795, 0.7778959363181412, 0.7764051787748341, 0.7748665289029049, 0.7732800816135259, 0.7716459347662386, 0.7699641891629179, 0.7682349485415545, 0.7664583195698554, 0.7646344118386641, 0.762763337855201, 0.7608452130361228, 0.7588801557004037, 0.7568682870620362, 0.7548097312225549, 0.7527046151633804, 0.7505530687379873, 0.7483552246638938, 0.7461112185144754, 0.7438211887106011, 0.7414852765120967, 0.7391036260090295, 0.7366763841128211, 0.734203700547185, 0.731685727838891, 0.7291226213083563, 0.726514539060065, 0.7238616419728157, 0.7211640936897966, 0.7184220606084926, 0.7156357118704202, 0.7128052193506944, 0.7099307576474266, 0.7070125040709548, 0.7040506386329056, 0.7010453440350909, 0.6979968056582377, 0.6949052115505531, 0.6917707524161241, 0.688593621603155, 0.6853740150920398, 0.6821121314832739, 0.678808171985203, 0.6754623404016121, 0.6720748431191534, 0.6686458890946163, 0.6651756898420362, 0.6616644594196495, 0.6581124144166879, 0.6545197739400188, 0.6508867596006297, 0.647213595499958, 0.6435005082160676, 0.6397477267896725, 0.635955482710008, 0.6321240099005524, 0.628253544704596, 0.6243443258706638, 0.6203965945377876, 0.6164105942206314, 0.6123865707944707, 0.6083247724800248, 0.6042254498281469, 0.6000888557043678, 0.5959152452732976, 0.5917048759828879, 0.5874580075485485, 0.5831749019371293, 0.5788558233507595, 0.5745010382105511, 0.5701108151401644, 0.5656854249492381]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Sweep (deg) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Normal Mach component · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

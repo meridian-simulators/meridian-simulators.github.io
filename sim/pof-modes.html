@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dynamic modes and damping</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Dynamic modes and damping</h1><p>A displaced aeroplane can cross its trim condition repeatedly. A damped response loses amplitude each cycle. The short-period mode mainly exchanges pitch rate and incidence, while a phugoid exchanges speed and height.</p><strong>Normalised displacement</strong><canvas width="900" height="370" aria-label="Graph of Normalised displacement against Time (s)"></canvas><label>Time (s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>An illustrative damped response is amplitude = exp(-0.12t) cos(2 pi t/4). The period and damping here are invented for study.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.16, 0.32, 0.48, 0.64, 0.8, 0.96, 1.12, 1.28, 1.44, 1.6, 1.76, 1.92, 2.08, 2.24, 2.4, 2.56, 2.72, 2.88, 3.04, 3.2, 3.36, 3.52, 3.68, 3.84, 4.0, 4.16, 4.32, 4.48, 4.64, 4.8, 4.96, 5.12, 5.28, 5.44, 5.6, 5.76, 5.92, 6.08, 6.24, 6.4, 6.56, 6.72, 6.88, 7.04, 7.2, 7.36, 7.52, 7.68, 7.84, 8.0, 8.16, 8.32, 8.48, 8.64, 8.8, 8.96, 9.12, 9.28, 9.44, 9.6, 9.76, 9.92, 10.08, 10.24, 10.4, 10.56, 10.72, 10.88, 11.04, 11.2, 11.36, 11.52, 11.68, 11.84, 12.0, 12.16, 12.32, 12.48, 12.64, 12.8, 12.96, 13.12, 13.28, 13.44, 13.6, 13.76, 13.92, 14.08, 14.24, 14.4, 14.56, 14.72, 14.88, 15.04, 15.2, 15.36, 15.52, 15.68, 15.84, 16.0], "y": [[1.0, 0.9501637565594573, 0.8432943958367489, 0.6881664184707047, 0.49621582600308645, 0.28073081974334557, 0.055958150517409676, -0.16381629640337414, -0.3651547064589181, -0.5362685373647736, -0.6676872821841408, -0.7527583195482311, -0.7879532233978885, -0.7729688319838995, -0.7106245416485762, -0.6065698698510041, -0.46882756620090565, -0.3072067940552273, -0.13262766037518364, 0.04359768702964761, 0.2104811864013419, 0.35802791748169566, 0.47781837706874, 0.5634711425307708, 0.6109617439788175, 0.6187833918061408, 0.5879455520551252, 0.5218165665469737, 0.4258259505483864, 0.30705011188207604, 0.17371156882530583, 0.0346259741763612, -0.10136680352160006, -0.22595166779662537, -0.3318340644694932, -0.4131538011357265, -0.4657943461803453, -0.48757236815872734, -0.4783002756154284, -0.43972266418199046, -0.37533536143381385, -0.2901027115860152, -0.19009446201138497, -0.08206779353426952, 0.026977524655107842, 0.13024226243280282, 0.221541729140613, 0.29566607602990014, 0.34866658476007156, 0.37805298020300776, 0.38289288597511206, 0.3638109428980045, 0.32289142494857126, 0.26349402599940464, 0.18999750968484555, 0.10748983375368809, 0.021425977745440104, -0.0627240944996417, -0.13981513938344967, -0.20533340792925017, -0.25565271040436466, -0.2882258054135978, -0.3017016837202098, -0.2959642668471268, -0.2720930815965646, -0.23225128801279915, -0.17951073984735239, -0.11762729596696798, -0.05078218764118048, 0.016693244208620884, 0.0805917489046752, 0.13708634258422545, 0.18295325736779422, 0.21574909192730038, 0.23393290537243705, 0.23692775868212176, 0.22512016922261752, 0.19979985111479492, 0.16304572712856735, 0.11756730347750888, 0.06651292391478575, 0.013258039182086371, -0.03881262794245678, -0.08651528617353928, -0.12705690260957503, -0.15819365126844576, -0.17834934147988266, -0.18668799116601492, -0.18313777289308286, -0.1683666799173073, -0.1437132397479048, -0.1110782644683745, -0.07278581716742528, -0.03142317431194559, 0.010329502271658611, 0.04986883573882372, 0.08482675203456559, 0.1132084371360255, 0.1335019548818698, 0.14475379664142157, 0.14660696213035015]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Time (s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Normalised displacement · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

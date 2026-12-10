@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where pressure goes at a stagnation point</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Where pressure goes at a stagnation point</h1><p>Follow one parcel towards an ideal forward-facing probe. It slows to rest. The pressure gradient that slows it produces a higher static pressure at the stagnation point than in the approaching stream.</p><strong>Pressure (kPa)</strong><canvas width="900" height="370" aria-label="Graph of Pressure (kPa) against Local flow speed (m/s)"></canvas><label>Local flow speed (m/s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>At equal height in steady, incompressible, lossless flow along a streamline, p + ρV²/2 = p₀. Here p₀ is 100 kPa and ρ is 1.20 kg/m³. Blue gives static pressure; rust gives total pressure. Pressure differences may be converted using 1 kPa = 1000 Pa.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6, 6.4, 7.2, 8.0, 8.8, 9.6, 10.4, 11.2, 12.0, 12.8, 13.6, 14.4, 15.2, 16.0, 16.8, 17.6, 18.4, 19.2, 20.0, 20.8, 21.6, 22.4, 23.2, 24.0, 24.8, 25.6, 26.4, 27.2, 28.0, 28.8, 29.6, 30.4, 31.2, 32.0, 32.8, 33.6, 34.4, 35.2, 36.0, 36.8, 37.6, 38.4, 39.2, 40.0, 40.8, 41.6, 42.4, 43.2, 44.0, 44.8, 45.6, 46.4, 47.2, 48.0, 48.8, 49.6, 50.4, 51.2, 52.0, 52.8, 53.6, 54.4, 55.2, 56.0, 56.8, 57.6, 58.4, 59.2, 60.0, 60.8, 61.6, 62.4, 63.2, 64.0, 64.8, 65.6, 66.4, 67.2, 68.0, 68.8, 69.6, 70.4, 71.2, 72.0, 72.8, 73.6, 74.4, 75.2, 76.0, 76.8, 77.6, 78.4, 79.2, 80.0], "y": [[100.0, 99.999616, 99.998464, 99.996544, 99.993856, 99.9904, 99.986176, 99.981184, 99.975424, 99.968896, 99.9616, 99.953536, 99.944704, 99.935104, 99.924736, 99.9136, 99.901696, 99.889024, 99.875584, 99.861376, 99.8464, 99.830656, 99.814144, 99.796864, 99.778816, 99.76, 99.740416, 99.720064, 99.698944, 99.677056, 99.6544, 99.630976, 99.606784, 99.581824, 99.556096, 99.5296, 99.502336, 99.474304, 99.445504, 99.415936, 99.3856, 99.354496, 99.322624, 99.289984, 99.256576, 99.2224, 99.187456, 99.151744, 99.115264, 99.078016, 99.04, 99.001216, 98.961664, 98.921344, 98.880256, 98.83840000000001, 98.795776, 98.752384, 98.708224, 98.663296, 98.6176, 98.571136, 98.523904, 98.475904, 98.427136, 98.3776, 98.327296, 98.276224, 98.224384, 98.171776, 98.1184, 98.064256, 98.009344, 97.953664, 97.897216, 97.84, 97.782016, 97.723264, 97.663744, 97.603456, 97.5424, 97.480576, 97.417984, 97.354624, 97.290496, 97.2256, 97.159936, 97.093504, 97.026304, 96.958336, 96.8896, 96.820096, 96.749824, 96.678784, 96.606976, 96.5344, 96.461056, 96.386944, 96.312064, 96.236416, 96.16], [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Local flow speed (m/s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Pressure (kPa) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Windshear and inertia</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Windshear and inertia</h1><p>Ground velocity cannot jump instantaneously when the wind changes. Air-relative speed can. A sudden loss of headwind reduces the initial airspeed and dynamic pressure.</p><strong>Initial pressure ratio</strong><canvas width="900" height="370" aria-label="Graph of Initial pressure ratio against Headwind loss (kt)"></canvas><label>Headwind loss (kt)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For the instant of a horizontal wind step at unchanged density, q2/q1 = (V2/V1)². This is not a model of the complete subsequent flight path.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7, 6.0, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7, 9.0, 9.3, 9.6, 9.9, 10.2, 10.5, 10.8, 11.1, 11.4, 11.7, 12.0, 12.3, 12.6, 12.9, 13.2, 13.5, 13.8, 14.1, 14.4, 14.7, 15.0, 15.3, 15.6, 15.9, 16.2, 16.5, 16.8, 17.1, 17.4, 17.7, 18.0, 18.3, 18.6, 18.9, 19.2, 19.5, 19.8, 20.1, 20.4, 20.7, 21.0, 21.3, 21.6, 21.9, 22.2, 22.5, 22.8, 23.1, 23.4, 23.7, 24.0, 24.3, 24.6, 24.9, 25.2, 25.5, 25.8, 26.1, 26.4, 26.7, 27.0, 27.3, 27.6, 27.9, 28.2, 28.5, 28.8, 29.1, 29.4, 29.7, 30.0], "y": [[1.0, 0.9950062500000001, 0.990025, 0.9850562499999999, 0.9801, 0.9751562500000001, 0.970225, 0.96530625, 0.9603999999999999, 0.9555062499999999, 0.9506249999999999, 0.9457562500000001, 0.9409000000000002, 0.9360562499999998, 0.931225, 0.9264062500000001, 0.9216000000000002, 0.91680625, 0.912025, 0.90725625, 0.9025, 0.89775625, 0.8930250000000001, 0.88830625, 0.8835999999999999, 0.87890625, 0.8742250000000001, 0.86955625, 0.8648999999999999, 0.86025625, 0.8556250000000001, 0.85100625, 0.8464, 0.84180625, 0.8372249999999999, 0.83265625, 0.8281000000000001, 0.8235562500000001, 0.8190249999999999, 0.81450625, 0.81, 0.8055062500000001, 0.801025, 0.79655625, 0.7921, 0.78765625, 0.7832250000000001, 0.7788062500000001, 0.7744, 0.7700062499999999, 0.765625, 0.7612562500000001, 0.7569, 0.7525562499999999, 0.748225, 0.7439062500000001, 0.7395999999999999, 0.73530625, 0.7310249999999999, 0.7267562499999999, 0.7224999999999999, 0.71825625, 0.7140250000000001, 0.7098062499999999, 0.7055999999999999, 0.70140625, 0.6972250000000001, 0.69305625, 0.6889, 0.6847562500000001, 0.6806249999999999, 0.67650625, 0.6724000000000001, 0.66830625, 0.664225, 0.66015625, 0.6561000000000001, 0.65205625, 0.6480249999999999, 0.64400625, 0.6400000000000001, 0.63600625, 0.6320250000000001, 0.62805625, 0.6240999999999999, 0.62015625, 0.616225, 0.6123062500000002, 0.6083999999999998, 0.6045062499999999, 0.6006250000000001, 0.5967562500000001, 0.5929, 0.58905625, 0.585225, 0.5814062499999999, 0.5776, 0.5738062500000001, 0.570025, 0.5662562499999999, 0.5625]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Headwind loss (kt) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Initial pressure ratio · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

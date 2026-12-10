@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Work, energy and the cost of a climb</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Work, energy and the cost of a climb</h1><p>Lifting a mass requires energy even if its speed at the end is unchanged. Power tells us how quickly that energy must be supplied. Climbing the same height twice as fast doubles the ideal power needed for height gain.</p><strong>Excess power (kW)</strong><canvas width="900" height="370" aria-label="Graph of Excess power (kW) against Rate of climb (m/s)"></canvas><label>Rate of climb (m/s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Weight W = mg in N. Work by a constant force equals force times displacement in its direction, in joules. Kinetic energy = mV²/2. Potential energy change = mg Δh. Power = work/time in watts (J/s). For steady climb the plot shows excess propulsive power for 1000 kg.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56, 0.64, 0.72, 0.8, 0.88, 0.96, 1.04, 1.12, 1.2, 1.28, 1.36, 1.44, 1.52, 1.6, 1.68, 1.76, 1.84, 1.92, 2.0, 2.08, 2.16, 2.24, 2.32, 2.4, 2.48, 2.56, 2.64, 2.72, 2.8, 2.88, 2.96, 3.04, 3.12, 3.2, 3.28, 3.36, 3.44, 3.52, 3.6, 3.68, 3.76, 3.84, 3.92, 4.0, 4.08, 4.16, 4.24, 4.32, 4.4, 4.48, 4.56, 4.64, 4.72, 4.8, 4.88, 4.96, 5.04, 5.12, 5.2, 5.28, 5.36, 5.44, 5.52, 5.6, 5.68, 5.76, 5.84, 5.92, 6.0, 6.08, 6.16, 6.24, 6.32, 6.4, 6.48, 6.56, 6.64, 6.72, 6.8, 6.88, 6.96, 7.04, 7.12, 7.2, 7.28, 7.36, 7.44, 7.52, 7.6, 7.68, 7.76, 7.84, 7.92, 8.0], "y": [[0.0, 0.7848, 1.5696, 2.3544, 3.1392, 3.9240000000000004, 4.7088, 5.493600000000001, 6.2784, 7.0632, 7.848000000000001, 8.632800000000001, 9.4176, 10.2024, 10.987200000000001, 11.772, 12.5568, 13.341600000000001, 14.1264, 14.911200000000001, 15.696000000000002, 16.4808, 17.265600000000003, 18.050400000000003, 18.8352, 19.62, 20.4048, 21.189600000000002, 21.974400000000003, 22.7592, 23.544, 24.3288, 25.1136, 25.898400000000002, 26.683200000000003, 27.468, 28.2528, 29.0376, 29.822400000000002, 30.607200000000002, 31.392000000000003, 32.1768, 32.9616, 33.7464, 34.531200000000005, 35.316, 36.10080000000001, 36.8856, 37.6704, 38.4552, 39.24, 40.024800000000006, 40.8096, 41.59440000000001, 42.379200000000004, 43.16400000000001, 43.948800000000006, 44.733599999999996, 45.5184, 46.3032, 47.088, 47.8728, 48.6576, 49.442400000000006, 50.2272, 51.01200000000001, 51.796800000000005, 52.58160000000001, 53.366400000000006, 54.151199999999996, 54.936, 55.7208, 56.5056, 57.2904, 58.0752, 58.86, 59.644800000000004, 60.42960000000001, 61.214400000000005, 61.99920000000001, 62.784000000000006, 63.56880000000001, 64.3536, 65.1384, 65.9232, 66.708, 67.4928, 68.2776, 69.06240000000001, 69.8472, 70.632, 71.41680000000001, 72.20160000000001, 72.9864, 73.7712, 74.556, 75.3408, 76.1256, 76.9104, 77.6952, 78.48]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Rate of climb (m/s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Excess power (kW) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

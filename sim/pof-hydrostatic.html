@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How a column of air supports pressure</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>How a column of air supports pressure</h1><p>Imagine a thin horizontal slab of still air. Pressure pushes up underneath and down on top. The lower pressure surface must be above the higher pressure surface for the difference in pressure forces to support the slab&#x27;s weight.</p><strong>Pressure drop (hPa)</strong><canvas width="900" height="370" aria-label="Graph of Pressure drop (hPa) against Height gained (m)"></canvas><label>Height gained (m)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Hydrostatic balance gives dp/dz = −ρg. Over a shallow layer of nearly constant density, the pressure drop is approximately ρg Δz. Use kg/m³, m/s² and metres to obtain pascals. The plot uses ρ = 1.20 kg/m³.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0, 34.0, 36.0, 38.0, 40.0, 42.0, 44.0, 46.0, 48.0, 50.0, 52.0, 54.0, 56.0, 58.0, 60.0, 62.0, 64.0, 66.0, 68.0, 70.0, 72.0, 74.0, 76.0, 78.0, 80.0, 82.0, 84.0, 86.0, 88.0, 90.0, 92.0, 94.0, 96.0, 98.0, 100.0, 102.0, 104.0, 106.0, 108.0, 110.0, 112.0, 114.0, 116.0, 118.0, 120.0, 122.0, 124.0, 126.0, 128.0, 130.0, 132.0, 134.0, 136.0, 138.0, 140.0, 142.0, 144.0, 146.0, 148.0, 150.0, 152.0, 154.0, 156.0, 158.0, 160.0, 162.0, 164.0, 166.0, 168.0, 170.0, 172.0, 174.0, 176.0, 178.0, 180.0, 182.0, 184.0, 186.0, 188.0, 190.0, 192.0, 194.0, 196.0, 198.0, 200.0], "y": [[0.0, 0.23544, 0.47088, 0.7063200000000001, 0.94176, 1.1772, 1.4126400000000001, 1.64808, 1.88352, 2.11896, 2.3544, 2.5898399999999997, 2.8252800000000002, 3.06072, 3.29616, 3.5316, 3.76704, 4.00248, 4.23792, 4.4733600000000004, 4.7088, 4.944240000000001, 5.179679999999999, 5.415120000000001, 5.6505600000000005, 5.886, 6.12144, 6.35688, 6.59232, 6.8277600000000005, 7.0632, 7.298640000000001, 7.53408, 7.76952, 8.00496, 8.2404, 8.47584, 8.71128, 8.946720000000001, 9.18216, 9.4176, 9.653039999999999, 9.888480000000001, 10.12392, 10.359359999999999, 10.5948, 10.830240000000002, 11.06568, 11.301120000000001, 11.53656, 11.772, 12.007439999999999, 12.24288, 12.478320000000002, 12.71376, 12.949200000000001, 13.18464, 13.42008, 13.655520000000001, 13.89096, 14.1264, 14.361839999999999, 14.597280000000001, 14.83272, 15.06816, 15.303600000000001, 15.53904, 15.77448, 16.00992, 16.24536, 16.4808, 16.71624, 16.95168, 17.18712, 17.42256, 17.658, 17.893440000000002, 18.128880000000002, 18.36432, 18.59976, 18.8352, 19.07064, 19.306079999999998, 19.541520000000002, 19.776960000000003, 20.0124, 20.24784, 20.48328, 20.718719999999998, 20.95416, 21.1896, 21.42504, 21.660480000000003, 21.89592, 22.13136, 22.366799999999998, 22.602240000000002, 22.83768, 23.07312, 23.308560000000003, 23.544]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Height gained (m) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Pressure drop (hPa) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

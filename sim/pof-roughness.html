@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Surface contamination</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Surface contamination</h1><p>A small ridge near the leading edge can disturb flow before it reaches the wing’s main suction region. Maximum lift can fall while drag rises.</p><strong>Stall speed ratio</strong><canvas width="900" height="370" aria-label="Graph of Stall speed ratio against Remaining CLmax fraction"></canvas><label>Remaining CLmax fraction<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For illustration only, holding weight and density fixed, contaminated VS / clean VS = 1 / sqrt(remaining CLmax fraction). No universal ice penalty exists.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.5, 0.505, 0.51, 0.515, 0.52, 0.525, 0.53, 0.535, 0.54, 0.545, 0.55, 0.555, 0.56, 0.565, 0.5700000000000001, 0.575, 0.58, 0.585, 0.59, 0.595, 0.6, 0.605, 0.61, 0.615, 0.62, 0.625, 0.63, 0.635, 0.64, 0.645, 0.65, 0.655, 0.66, 0.665, 0.67, 0.675, 0.6799999999999999, 0.685, 0.69, 0.6950000000000001, 0.7, 0.705, 0.71, 0.715, 0.72, 0.725, 0.73, 0.735, 0.74, 0.745, 0.75, 0.755, 0.76, 0.765, 0.77, 0.775, 0.78, 0.7849999999999999, 0.79, 0.7949999999999999, 0.8, 0.8049999999999999, 0.81, 0.815, 0.8200000000000001, 0.825, 0.8300000000000001, 0.835, 0.8400000000000001, 0.845, 0.85, 0.855, 0.86, 0.865, 0.87, 0.875, 0.88, 0.885, 0.89, 0.895, 0.9, 0.905, 0.9099999999999999, 0.915, 0.9199999999999999, 0.925, 0.9299999999999999, 0.935, 0.94, 0.9450000000000001, 0.95, 0.9550000000000001, 0.96, 0.9650000000000001, 0.97, 0.975, 0.98, 0.985, 0.99, 0.995, 1.0], "y": [[1.414213562373095, 1.4071950894605838, 1.4002800840280099, 1.3934660285832352, 1.3867504905630728, 1.3801311186847083, 1.3736056394868903, 1.3671718540493263, 1.3608276348795434, 1.3545709229571927, 1.348399724926484, 1.3423121104280487, 1.3363062095621219, 1.3303802104754787, 1.3245323570650438, 1.3187609467915742, 1.3130643285972257, 1.307440900921227, 1.3018891098082386, 1.2964074471043288, 1.2909944487358056, 1.28564869306645, 1.2803687993289599, 1.2751534261266766, 1.270001270001905, 1.2649110640673518, 1.259881576697424, 1.2549116102763171, 1.25, 1.2451456127293807, 1.2403473458920844, 1.235604126430431, 1.2309149097933274, 1.2262786789699316, 1.2216944435630521, 1.217161238900369, 1.212678125181665, 1.208244186660354, 1.2038585308576921, 1.1995202878081344, 1.1952286093343936, 1.1909826683508273, 1.1867816581938535, 1.1826247919781652, 1.1785113019775793, 1.174440439029407, 1.1704114719613057, 1.1664236870396085, 1.162476387438193, 1.1585688927269846, 1.1547005383792517, 1.150870675296872, 1.147078669352809, 1.1433239009500589, 1.1396057645963795, 1.1359236684941296, 1.1322770341445958, 1.1286652959662007, 1.125087900926024, 1.1215443081840886, 1.118033988749895, 1.1145564251507056, 1.1111111111111112, 1.1076975512434226, 1.1043152607484654, 1.1009637651263606, 1.0976425998969035, 1.0943513103291655, 1.0910894511799618, 1.0878565864408425, 1.0846522890932808, 1.0814761408717501, 1.0783277320343843, 1.0752066611409408, 1.072112534837795, 1.0690449676496976, 1.0660035817780522, 1.0629880069054678, 1.05999788000636, 1.05703284516338, 1.0540925533894598, 1.0511766624552734, 1.0482848367219182, 1.0454167469786333, 1.0425720702853738, 1.0397504898200727, 1.0369516947304254, 1.0341753799900384, 1.0314212462587935, 1.0286889997472795, 1.0259783520851542, 1.0232890201933018, 1.0206207261596576, 1.017973197118575, 1.015346165133619, 1.0127393670836666, 1.0101525445522106, 1.0075854437197567, 1.005037815259212, 1.002509414234171, 1.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Remaining CLmax fraction · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Stall speed ratio · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

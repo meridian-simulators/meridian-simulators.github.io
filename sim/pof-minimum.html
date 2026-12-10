@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minimum drag and minimum power</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Minimum drag and minimum power</h1><p>In level flight the steep rise of induced drag at low speed competes with the rising parasite term at high speed. The lowest point of the total drag curve gives the least thrust required.</p><strong>Minimum power speed (kt)</strong><canvas width="900" height="370" aria-label="Graph of Minimum power speed (kt) against Minimum drag speed (kt)"></canvas><label>Minimum drag speed (kt)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Use a parabolic polar with constant weight and density. At minimum drag the two drag contributions are equal. Multiply drag by speed and differentiate the two power terms. Minimum power occurs when induced drag is three times parasite drag. The speed ratio is the inverse fourth root of three.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [60.0, 61.2, 62.4, 63.6, 64.8, 66.0, 67.2, 68.4, 69.6, 70.8, 72.0, 73.2, 74.4, 75.6, 76.8, 78.0, 79.2, 80.4, 81.6, 82.8, 84.0, 85.2, 86.4, 87.6, 88.8, 90.0, 91.2, 92.4, 93.6, 94.8, 96.0, 97.2, 98.4, 99.6, 100.8, 102.0, 103.2, 104.4, 105.6, 106.8, 108.0, 109.2, 110.4, 111.6, 112.8, 114.0, 115.2, 116.4, 117.6, 118.8, 120.0, 121.2, 122.4, 123.6, 124.8, 126.0, 127.2, 128.4, 129.6, 130.8, 132.0, 133.2, 134.4, 135.6, 136.8, 138.0, 139.2, 140.4, 141.6, 142.8, 144.0, 145.2, 146.4, 147.6, 148.8, 150.0, 151.2, 152.4, 153.6, 154.8, 156.0, 157.2, 158.4, 159.6, 160.8, 162.0, 163.2, 164.4, 165.6, 166.8, 168.0, 169.2, 170.4, 171.6, 172.8, 174.0, 175.2, 176.4, 177.6, 178.8, 180.0], "y": [[45.59014113909556, 46.501943961877465, 47.413746784659374, 48.32554960744129, 49.2373524302232, 50.14915525300511, 51.06095807578703, 51.972760898568936, 52.88456372135084, 53.79636654413275, 54.70816936691467, 55.61997218969658, 56.53177501247849, 57.4435778352604, 58.35538065804231, 59.26718348082422, 60.17898630360614, 61.090789126388046, 62.002591949169954, 62.91439477195186, 63.82619759473378, 64.73800041751569, 65.6498032402976, 66.56160606307951, 67.47340888586142, 68.38521170864334, 69.29701453142525, 70.20881735420716, 71.12062017698906, 72.03242299977097, 72.9442258225529, 73.8560286453348, 74.76783146811671, 75.67963429089862, 76.59143711368053, 77.50323993646245, 78.41504275924436, 79.32684558202627, 80.23864840480817, 81.15045122759008, 82.062254050372, 82.97405687315391, 83.88585969593582, 84.79766251871773, 85.70946534149964, 86.62126816428156, 87.53307098706347, 88.44487380984538, 89.35667663262728, 90.26847945540919, 91.18028227819111, 92.09208510097302, 93.00388792375493, 93.91569074653684, 94.82749356931875, 95.73929639210067, 96.65109921488258, 97.5629020376645, 98.4747048604464, 99.38650768322832, 100.29831050601022, 101.21011332879212, 102.12191615157406, 103.03371897435595, 103.94552179713787, 104.85732461991978, 105.76912744270167, 106.68093026548361, 107.5927330882655, 108.50453591104743, 109.41633873382933, 110.32814155661124, 111.23994437939317, 112.15174720217506, 113.06355002495698, 113.97535284773889, 114.8871556705208, 115.79895849330272, 116.71076131608461, 117.62256413886654, 118.53436696164844, 119.44616978443035, 120.35797260721228, 121.26977542999417, 122.18157825277609, 123.093381075558, 124.00518389833991, 124.91698672112183, 125.82878954390372, 126.74059236668565, 127.65239518946755, 128.56419801224945, 129.47600083503139, 130.3878036578133, 131.2996064805952, 132.2114093033771, 133.12321212615902, 134.03501494894093, 134.94681777172283, 135.85862059450477, 136.77042341728668]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Minimum drag speed (kt) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Minimum power speed (kt) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

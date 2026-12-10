@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Load factor in a level turn</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Load factor in a level turn</h1><p>Tilt the lift vector and less of each newton points upward. To maintain height the wing must then produce more total lift. This extra demand raises the coefficient required at the same speed.</p><strong>Load factor (g)</strong><canvas width="900" height="370" aria-label="Graph of Load factor (g) against Bank (degrees)"></canvas><label>Bank (degrees)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For a steady coordinated level turn, resolving lift vertically gives the reciprocal cosine rule. The horizontal component supplies the inward acceleration. The model excludes transient pitch changes and vertical thrust.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 0.7, 1.4, 2.1, 2.8, 3.5, 4.2, 4.9, 5.6, 6.3, 7.0, 7.7, 8.4, 9.1, 9.8, 10.5, 11.2, 11.9, 12.6, 13.3, 14.0, 14.7, 15.4, 16.1, 16.8, 17.5, 18.2, 18.9, 19.6, 20.3, 21.0, 21.7, 22.4, 23.1, 23.8, 24.5, 25.2, 25.9, 26.6, 27.3, 28.0, 28.7, 29.4, 30.1, 30.8, 31.5, 32.2, 32.9, 33.6, 34.3, 35.0, 35.7, 36.4, 37.1, 37.8, 38.5, 39.2, 39.9, 40.6, 41.3, 42.0, 42.7, 43.4, 44.1, 44.8, 45.5, 46.2, 46.9, 47.6, 48.3, 49.0, 49.7, 50.4, 51.1, 51.8, 52.5, 53.2, 53.9, 54.6, 55.3, 56.0, 56.7, 57.4, 58.1, 58.8, 59.5, 60.2, 60.9, 61.6, 62.3, 63.0, 63.7, 64.4, 65.1, 65.8, 66.5, 67.2, 67.9, 68.6, 69.3, 70.0], "y": [[1.0, 1.0000746359096513, 1.0002985993537754, 1.0006720575793953, 1.0011952896702694, 1.0018686870561793, 1.002692754228351, 1.0036681096634528, 1.004795486959318, 1.006075736186292, 1.0075098254588484, 1.0090988427329124, 1.0108439978351371, 1.0127466247312296, 1.014808184041316, 1.0170302658112655, 1.0194145925498797, 1.021963022542901, 1.0246775534559003, 1.0275603262392805, 1.0306136293498982, 1.0338399033051477, 1.0372417455868002, 1.0408219159134386, 1.0445833419020103, 1.0485291251408106, 1.0526625476981721, 1.0569870790932325, 1.061506383757452, 1.066224329018024, 1.071144993637029, 1.0762726769431161, 1.0816119085957019, 1.0871674590251692, 1.0929443505963732, 1.0989478695469366, 1.1051835787563995, 1.111657331407307, 1.1183752856048332, 1.1253439200276023, 1.132570050689039, 1.1400608488959278, 1.1478238604989741, 1.15586702653912, 1.1641987054032632, 1.1728276966140088, 1.1817632663902293, 1.1910151751287126, 1.200593706972173, 1.2105097016455926, 1.220774588761456, 1.2314004248152048, 1.2423999331154147, 1.2537865469191596, 1.26557445607209, 1.2777786574853989, 1.2904150098185048, 1.3035002927775803, 1.317052271486593, 1.331089766440083, 1.3456327296063761, 1.3607023273172976, 1.3763210306569391, 1.3925127141490126, 1.4093027636414244, 1.426718194399835, 1.4447877805513614, 1.4635421971679012, 1.4830141764488962, 1.5032386796594364, 1.5242530867058142, 1.54609740549221, 1.5688145035053658, 1.5924503644263928, 1.6170543729792275, 1.6426796317045815, 1.6693833139095962, 1.6972270577027655, 1.7262774068003737, 1.7566063047083746, 1.7882916499714008, 1.8214179214740815, 1.8560768843233801, 1.89236838868895, 1.930401276200077, 1.9702944111781837, 2.0121778572309426, 2.0561942236841197, 2.1025002111535627, 2.15126839148371, 2.2026892645852665, 2.2569736437610586, 2.314355432394238, 2.375094869013372, 2.4394823355705366, 2.507842846367801, 2.580541363911308, 2.6579891250383505, 2.7406512086411667, 2.8290556388915014, 2.9238044001630863]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Bank (degrees) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Load factor (g) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

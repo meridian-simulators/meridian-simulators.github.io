@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vertical gusts</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Vertical gusts</h1><p>An upward gust rotates the incoming airflow, increasing incidence before the aircraft has time to follow the new direction. The load increment depends on wing loading as well as speed.</p><strong>Load increment (g)</strong><canvas width="900" height="370" aria-label="Graph of Load increment (g) against TAS (m/s)"></canvas><label>TAS (m/s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Small-disturbance model: delta n = K rho V a U / [2(W/S)]. Use lift slope a per radian, true gust speed U, and consistent density and TAS.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [30.0, 30.7, 31.4, 32.1, 32.8, 33.5, 34.2, 34.9, 35.6, 36.3, 37.0, 37.7, 38.4, 39.1, 39.8, 40.5, 41.2, 41.9, 42.6, 43.3, 44.0, 44.7, 45.4, 46.1, 46.8, 47.5, 48.2, 48.9, 49.6, 50.3, 51.0, 51.7, 52.4, 53.1, 53.8, 54.5, 55.2, 55.9, 56.6, 57.3, 58.0, 58.7, 59.4, 60.1, 60.8, 61.5, 62.2, 62.9, 63.6, 64.3, 65.0, 65.7, 66.4, 67.1, 67.8, 68.5, 69.2, 69.9, 70.6, 71.3, 72.0, 72.7, 73.4, 74.1, 74.8, 75.5, 76.2, 76.9, 77.6, 78.3, 79.0, 79.7, 80.4, 81.1, 81.8, 82.5, 83.2, 83.9, 84.6, 85.3, 86.0, 86.7, 87.4, 88.1, 88.8, 89.5, 90.2, 90.9, 91.6, 92.3, 93.0, 93.7, 94.4, 95.1, 95.8, 96.5, 97.2, 97.9, 98.6, 99.3, 100.0], "y": [[0.315, 0.32234999999999997, 0.3297, 0.33704999999999996, 0.3444, 0.35174999999999995, 0.3591000000000001, 0.36644999999999994, 0.3738000000000001, 0.38114999999999993, 0.38849999999999996, 0.39585, 0.4032, 0.41054999999999997, 0.41789999999999994, 0.4252499999999999, 0.4326000000000001, 0.43994999999999995, 0.4473, 0.45464999999999994, 0.4620000000000001, 0.46935000000000004, 0.47669999999999996, 0.4840499999999999, 0.49140000000000006, 0.49875, 0.5061, 0.51345, 0.5208, 0.52815, 0.5355, 0.5428499999999999, 0.5502, 0.55755, 0.5648999999999998, 0.57225, 0.5796, 0.58695, 0.5942999999999998, 0.60165, 0.609, 0.61635, 0.6236999999999998, 0.63105, 0.6384, 0.6457499999999999, 0.6531, 0.66045, 0.6678000000000001, 0.6751499999999999, 0.6825, 0.68985, 0.6972, 0.7045499999999998, 0.7119, 0.71925, 0.7265999999999999, 0.73395, 0.7413, 0.7486499999999999, 0.7559999999999999, 0.76335, 0.7707000000000002, 0.7780499999999999, 0.7853999999999999, 0.79275, 0.8000999999999999, 0.80745, 0.8147999999999999, 0.8221499999999999, 0.8295000000000001, 0.8368499999999999, 0.8442, 0.85155, 0.8588999999999999, 0.86625, 0.8736000000000002, 0.8809499999999999, 0.8882999999999999, 0.89565, 0.9029999999999999, 0.9103500000000001, 0.9177, 0.9250499999999999, 0.9323999999999999, 0.9397499999999999, 0.9470999999999999, 0.9544500000000001, 0.9617999999999999, 0.9691500000000001, 0.9764999999999999, 0.9838499999999999, 0.9912000000000001, 0.9985499999999998, 1.0059, 1.01325, 1.0206, 1.02795, 1.0353, 1.0426499999999999, 1.05]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='TAS (m/s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Load increment (g) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

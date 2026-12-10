@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manoeuvre envelope</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Manoeuvre envelope</h1><p>At low speed the wing runs out of lift coefficient before it develops high positive load. As speed rises the stall boundary climbs until the structural limit controls.</p><strong>Positive load limit</strong><canvas width="900" height="370" aria-label="Graph of Positive load limit against Equivalent airspeed (kt)"></canvas><label>Equivalent airspeed (kt)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>For this illustrative positive boundary n = min[(V/VS)², 3.8]. It excludes gusts, negative load and other aircraft-specific restrictions.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [45.0, 46.1, 47.2, 48.3, 49.4, 50.5, 51.6, 52.7, 53.8, 54.9, 56.0, 57.1, 58.2, 59.3, 60.4, 61.5, 62.6, 63.7, 64.8, 65.9, 67.0, 68.1, 69.2, 70.3, 71.4, 72.5, 73.6, 74.7, 75.8, 76.9, 78.0, 79.1, 80.2, 81.3, 82.4, 83.5, 84.6, 85.7, 86.8, 87.9, 89.0, 90.1, 91.2, 92.3, 93.4, 94.5, 95.6, 96.7, 97.8, 98.9, 100.0, 101.1, 102.2, 103.3, 104.4, 105.5, 106.6, 107.7, 108.8, 109.9, 111.0, 112.1, 113.2, 114.3, 115.4, 116.5, 117.6, 118.7, 119.8, 120.9, 122.0, 123.1, 124.2, 125.3, 126.4, 127.5, 128.6, 129.7, 130.8, 131.9, 133.0, 134.1, 135.2, 136.3, 137.4, 138.5, 139.6, 140.7, 141.8, 142.9, 144.0, 145.1, 146.2, 147.3, 148.4, 149.5, 150.6, 151.7, 152.8, 153.9, 155.0], "y": [[0.5625, 0.5903361111111111, 0.6188444444444445, 0.6480249999999999, 0.6778777777777778, 0.7084027777777778, 0.7395999999999999, 0.7714694444444445, 0.804011111111111, 0.8372249999999999, 0.8711111111111112, 0.9056694444444444, 0.9409000000000002, 0.9768027777777777, 1.0133777777777777, 1.050625, 1.0885444444444448, 1.1271361111111113, 1.1663999999999997, 1.2063361111111113, 1.2469444444444444, 1.288225, 1.3301777777777777, 1.3728027777777776, 1.4161000000000004, 1.4600694444444442, 1.5047111111111109, 1.5500250000000002, 1.5960111111111108, 1.6426694444444445, 1.6900000000000002, 1.7380027777777773, 1.7866777777777778, 1.836025, 1.8860444444444449, 1.936736111111111, 1.9880999999999998, 2.0401361111111114, 2.0928444444444443, 2.1462250000000003, 2.200277777777778, 2.255002777777777, 2.3104, 2.3664694444444443, 2.4232111111111116, 2.480625, 2.5387111111111107, 2.597469444444445, 2.6569, 2.717002777777778, 2.777777777777778, 2.8392249999999994, 2.9013444444444447, 2.9641361111111113, 3.0276, 3.091736111111111, 3.156544444444444, 3.2220250000000004, 3.2881777777777774, 3.355002777777778, 3.4225000000000003, 3.490669444444444, 3.559511111111111, 3.629025, 3.699211111111111, 3.7700694444444443, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Equivalent airspeed (kt) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Positive load limit · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

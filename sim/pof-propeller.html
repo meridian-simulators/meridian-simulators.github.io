@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Propeller blade incidence</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Propeller blade incidence</h1><p>A rotating blade section meets both axial flow and the flow caused by rotation. The resultant relative airflow is a helix, so blade pitch and blade incidence are different angles.</p><strong>Blade incidence (deg)</strong><canvas width="900" height="370" aria-label="Graph of Blade incidence (deg) against Forward speed (m/s)"></canvas><label>Forward speed (m/s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>In the simple exam model, inflow angle = atan[V/(omega r)]. Blade incidence = blade angle minus inflow angle. Induced velocity is omitted.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [10.0, 10.55, 11.1, 11.65, 12.2, 12.75, 13.3, 13.85, 14.4, 14.95, 15.5, 16.05, 16.6, 17.15, 17.7, 18.25, 18.8, 19.35, 19.9, 20.45, 21.0, 21.55, 22.1, 22.65, 23.2, 23.75, 24.3, 24.85, 25.4, 25.95, 26.5, 27.05, 27.6, 28.15, 28.7, 29.25, 29.8, 30.35, 30.9, 31.45, 32.0, 32.55, 33.1, 33.65, 34.2, 34.75, 35.3, 35.85, 36.4, 36.95, 37.5, 38.05, 38.6, 39.15, 39.7, 40.25, 40.8, 41.35, 41.9, 42.45, 43.0, 43.55, 44.1, 44.65, 45.2, 45.75, 46.3, 46.85, 47.4, 47.95, 48.5, 49.05, 49.6, 50.15, 50.7, 51.25, 51.8, 52.35, 52.9, 53.45, 54.0, 54.55, 55.1, 55.65, 56.2, 56.75, 57.3, 57.85, 58.4, 58.95, 59.5, 60.05, 60.6, 61.15, 61.7, 62.25, 62.8, 63.35, 63.9, 64.45, 65.0], "y": [[20.23635830927382, 19.975664410231524, 19.715178907490987, 19.454912305931824, 19.194875056653128, 18.935077554552045, 18.675530135936352, 18.416243076172307, 18.15722658736906, 17.898490816100825, 17.64004584116802, 17.381901671398513, 17.12406824349002, 16.866555419894766, 16.60937298674742, 16.352530651837192, 16.096038042625082, 15.83990470430712, 15.584140097924383, 15.328753598520644, 15.073754493348295, 14.819151980123252, 14.56495516532947, 14.311173062573648, 14.057814590990633, 13.804888573700023, 13.552403736314394, 13.300368705499533, 13.048792007586984, 12.79768206723924, 12.547047206167793, 12.296895641904225, 12.047235486624482, 11.798074746026446, 11.549421318260853, 11.301282992915542, 11.053667450053002, 10.806582259301168, 10.560034878997286, 10.31403265538471, 10.068582821862448, 9.823692498287132, 9.579368690327222, 9.335618288869005, 9.092448069474155, 8.849864691888342, 8.60787469960049, 8.366484519452257, 8.1257004612972, 7.885528717709061, 7.645975363738678, 7.4070463567188725, 7.168747536116744, 6.931084623432646, 6.694063222145289, 6.4576888177021345, 6.22196677755446, 5.986902351236356, 5.752500670486789, 5.518766749414091, 5.285705484701943, 5.053321655856145, 4.8216199254912695, 4.590604839656379, 4.3602808281989525, 4.130652205166129, 3.901723169242395, 3.673497804222862, 3.44598007952116, 3.2191738507110728, 2.9930828601010724, 2.767710737340682, 2.543061000057879, 2.31913705452655, 2.09594219636309, 1.8734796112512022, 1.6517523756939276, 1.4307634577921142, 1.2105157180482493, 0.9910119101947288, 0.7722546820458298, 0.5542465763722184, 0.33699003179725295, 0.12048738371412782, -0.0952591347770948, -0.31024739191335726, -0.5244753562943707, -0.7379410958910846, -0.9506427770377144, -1.1625786634083148, -1.3737471149785314, -1.5841465869735813, -1.7937756288031572, -2.0026328829841127, -2.210717084051744, -2.418027057460428, -2.6245617184744283, -2.8303200710496057, -3.0353012067067944, -3.2395043033976165, -3.442928624363347]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Forward speed (m/s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Blade incidence (deg) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

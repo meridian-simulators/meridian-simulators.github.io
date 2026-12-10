@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lift and incidence</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Lift and incidence</h1><p>Pressure acting over the wing produces a resultant force. Resolve it perpendicular to the relative wind to find lift. Before separation becomes extensive, additional incidence generally increases lift coefficient.</p><strong>Lift coefficient</strong><canvas width="900" height="370" aria-label="Graph of Lift coefficient against Angle of attack (deg)"></canvas><label>Angle of attack (deg)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>L = q S CL. The plotted linear model CL = 0.10(alpha + 2) applies only before stall and uses degrees.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [-4.0, -3.86, -3.7199999999999998, -3.58, -3.44, -3.3, -3.16, -3.02, -2.88, -2.74, -2.6, -2.46, -2.3200000000000003, -2.1799999999999997, -2.04, -1.9, -1.7599999999999998, -1.62, -1.48, -1.3399999999999999, -1.2000000000000002, -1.06, -0.9199999999999999, -0.7799999999999998, -0.6400000000000001, -0.5, -0.3599999999999999, -0.2200000000000002, -0.08000000000000007, 0.05999999999999961, 0.20000000000000018, 0.33999999999999986, 0.4800000000000004, 0.6200000000000001, 0.7599999999999998, 0.9000000000000004, 1.04, 1.1799999999999997, 1.3200000000000003, 1.46, 1.5999999999999996, 1.7400000000000002, 1.88, 2.0199999999999996, 2.16, 2.3, 2.4400000000000004, 2.58, 2.7199999999999998, 2.8600000000000003, 3.0, 3.1399999999999997, 3.2800000000000002, 3.42, 3.5599999999999996, 3.7, 3.84, 3.9800000000000004, 4.119999999999999, 4.26, 4.4, 4.539999999999999, 4.68, 4.82, 4.960000000000001, 5.1, 5.24, 5.380000000000001, 5.52, 5.66, 5.800000000000001, 5.9399999999999995, 6.08, 6.220000000000001, 6.359999999999999, 6.5, 6.640000000000001, 6.779999999999999, 6.92, 7.0600000000000005, 7.199999999999999, 7.34, 7.48, 7.619999999999999, 7.76, 7.9, 8.04, 8.18, 8.32, 8.46, 8.6, 8.74, 8.88, 9.02, 9.16, 9.3, 9.44, 9.58, 9.72, 9.86, 10.0], "y": [[-0.2, -0.186, -0.172, -0.15800000000000003, -0.144, -0.12999999999999998, -0.11600000000000002, -0.10200000000000001, -0.088, -0.07400000000000002, -0.06000000000000001, -0.046, -0.03200000000000003, -0.01799999999999997, -0.0040000000000000036, 0.010000000000000009, 0.02400000000000002, 0.03799999999999999, 0.052000000000000005, 0.06600000000000002, 0.07999999999999999, 0.094, 0.10800000000000001, 0.12200000000000003, 0.13599999999999998, 0.15000000000000002, 0.16400000000000003, 0.178, 0.192, 0.20599999999999996, 0.22000000000000003, 0.23399999999999999, 0.24800000000000005, 0.262, 0.27599999999999997, 0.29000000000000004, 0.30400000000000005, 0.318, 0.3320000000000001, 0.34600000000000003, 0.36, 0.37400000000000005, 0.388, 0.40199999999999997, 0.41600000000000004, 0.43, 0.44400000000000006, 0.458, 0.472, 0.48600000000000004, 0.5, 0.514, 0.528, 0.542, 0.5559999999999999, 0.5700000000000001, 0.584, 0.5980000000000001, 0.612, 0.626, 0.6400000000000001, 0.6539999999999999, 0.668, 0.682, 0.6960000000000002, 0.71, 0.7240000000000001, 0.7380000000000001, 0.752, 0.766, 0.7800000000000001, 0.794, 0.808, 0.8220000000000001, 0.836, 0.8500000000000001, 0.8640000000000001, 0.878, 0.892, 0.9060000000000001, 0.9199999999999999, 0.934, 0.9480000000000001, 0.962, 0.976, 0.9900000000000001, 1.004, 1.018, 1.032, 1.046, 1.06, 1.074, 1.088, 1.102, 1.116, 1.1300000000000001, 1.144, 1.1580000000000001, 1.1720000000000002, 1.186, 1.2000000000000002]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Angle of attack (deg) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Lift coefficient · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drag and power required</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Drag and power required</h1><p>Flying slowly costs induced drag. Flying fast costs parasite drag. Multiplying drag by speed gives the rate of work needed to sustain steady level flight.</p><strong>Power required (kW)</strong><canvas width="900" height="370" aria-label="Graph of Power required (kW) against Speed (m/s)"></canvas><label>Speed (m/s)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>The illustrative level-flight model is D = 0.4 V² + 2500000 / V² in newtons, with V in m/s. Power = D V.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [25.0, 25.65, 26.3, 26.95, 27.6, 28.25, 28.9, 29.55, 30.2, 30.85, 31.5, 32.15, 32.8, 33.45, 34.1, 34.75, 35.4, 36.05, 36.7, 37.35, 38.0, 38.65, 39.3, 39.95, 40.6, 41.25, 41.9, 42.55, 43.2, 43.85, 44.5, 45.15, 45.8, 46.45, 47.1, 47.75, 48.4, 49.05, 49.7, 50.35, 51.0, 51.65, 52.3, 52.95, 53.6, 54.25, 54.9, 55.55, 56.2, 56.85, 57.5, 58.15, 58.8, 59.45, 60.1, 60.75, 61.4, 62.05, 62.7, 63.35, 64.0, 64.65, 65.3, 65.95, 66.6, 67.25, 67.9, 68.55, 69.2, 69.85, 70.5, 71.15, 71.8, 72.45, 73.1, 73.75, 74.4, 75.05, 75.7, 76.35, 77.0, 77.65, 78.3, 78.95, 79.6, 80.25, 80.9, 81.55, 82.2, 82.85, 83.5, 84.15, 84.8, 85.45, 86.1, 86.75, 87.4, 88.05, 88.7, 89.35, 90.0], "y": [[106.25, 104.21617178957115, 102.33361302053231, 100.5939194286642, 98.98954054492754, 97.51368147123893, 96.16021791141868, 94.92362241632826, 93.79890015364238, 92.78153279748784, 91.86742936507937, 91.05288301718507, 90.33453299512196, 89.70933099559042, 89.17451139120236, 88.72756479316548, 88.36621452655366, 88.08839565055479, 87.8922362081744, 87.77604043380187, 87.73827368421053, 87.7775488901035, 87.89261435216285, 88.0823427284731, 88.34572107980296, 88.68184185606061, 89.0898947217184, 89.56915913049353, 90.11899757037037, 90.73884940940707, 91.42822528089889, 92.18670195354375, 93.01391763842796, 93.90956769004308, 94.87340066326963, 95.90521469240839, 97.00485416198347, 98.1722066422528, 99.40720006519116, 100.7098001192155, 102.08000784313725, 103.51785740179089, 105.02341402753346, 106.59677211336167, 108.23805344477613, 109.94740555875576, 111.72500021930784, 113.571032000045, 115.48571696512458, 117.46929144067722, 119.52201086956522, 121.64414874294927, 123.83599560272108, 126.09785810937764, 128.4300581703827, 130.8329321244856, 133.30682997785016, 135.852114688195, 138.46916149346094, 141.15835728180744, 143.92010000000002, 146.75479809748649, 149.66287000367535, 152.64474363612587, 155.7008559375375, 158.8316524395911, 162.03758685184098, 165.3191206739971, 168.67672283005786, 172.1108693228704, 175.62204290780141, 179.21073278429378, 182.87743430417825, 186.6226486956867, 190.44688280218875, 194.35064883474575, 198.33446413763446, 202.39885096605596, 206.54433627529724, 210.7714515206614, 215.08073246753247, 219.4727190109788, 223.94795500434228, 228.50698809629515, 233.15036957587935, 237.8786542250779, 242.69240017849202, 247.59216878973018, 252.57852450413625, 257.6520347375075, 262.81326976047905, 268.062802588265, 273.4012088754717, 278.829066815711, 284.3469570457607, 289.9554625540346, 295.6551685931351, 301.44666259628053, 307.33053409740705, 313.30737465475653, 319.37777777777774]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Speed (m/s) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Power required (kW) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

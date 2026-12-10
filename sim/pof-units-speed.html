@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>From knots to the SI force equation</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>From knots to the SI force equation</h1><p>A knot already contains a time unit. If a calculation uses density in kilograms per cubic metre and area in square metres, convert knots to metres per second before squaring speed. Otherwise the error is squared as well.</p><strong>Dynamic pressure (Pa)</strong><canvas width="900" height="370" aria-label="Graph of Dynamic pressure (Pa) against True airspeed (kt)"></canvas><label>True airspeed (kt)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>One nautical mile is exactly 1852 m and one hour is 3600 s. V in m/s = V in kt × 1852/3600. Dynamic pressure q = ρV²/2 in pascals. The curve uses ρ = 1.225 kg/m³.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.0, 1.4, 2.8, 4.2, 5.6, 7.0, 8.4, 9.8, 11.2, 12.6, 14.0, 15.4, 16.8, 18.2, 19.6, 21.0, 22.4, 23.8, 25.2, 26.6, 28.0, 29.4, 30.8, 32.2, 33.6, 35.0, 36.4, 37.8, 39.2, 40.6, 42.0, 43.4, 44.8, 46.2, 47.6, 49.0, 50.4, 51.8, 53.2, 54.6, 56.0, 57.4, 58.8, 60.2, 61.6, 63.0, 64.4, 65.8, 67.2, 68.6, 70.0, 71.4, 72.8, 74.2, 75.6, 77.0, 78.4, 79.8, 81.2, 82.6, 84.0, 85.4, 86.8, 88.2, 89.6, 91.0, 92.4, 93.8, 95.2, 96.6, 98.0, 99.4, 100.8, 102.2, 103.6, 105.0, 106.4, 107.8, 109.2, 110.6, 112.0, 113.4, 114.8, 116.2, 117.6, 119.0, 120.4, 121.8, 123.2, 124.6, 126.0, 127.4, 128.8, 130.2, 131.6, 133.0, 134.4, 135.8, 137.2, 138.6, 140.0], "y": [[0.0, 0.3177160302469135, 1.270864120987654, 2.8594442722222224, 5.083456483950616, 7.94290075617284, 11.43777708888889, 15.568085482098768, 20.333825935802462, 25.734998450000006, 31.77160302469136, 38.443639659876546, 45.75110835555556, 53.694009111728406, 62.27234192839507, 71.48610680555555, 81.33530374320985, 91.81993274135803, 102.93999380000002, 114.69548691913582, 127.08641209876544, 140.1127693388889, 153.77455863950618, 168.07178000061737, 183.00443342222223, 198.57251890432102, 214.77603644691362, 231.61498604999997, 249.0893677135803, 267.1991814376543, 285.9444272222222, 305.32510506728397, 325.3412149728394, 345.992756938889, 367.2797309654321, 389.2021370524692, 411.7599752000001, 434.95324540802466, 458.78194767654327, 483.24608200555554, 508.34564839506174, 534.0806468450618, 560.4510773555556, 587.4569399265433, 615.0982345580247, 643.37496125, 672.2871200024695, 701.834710815432, 732.0177336888889, 762.8361886228395, 794.2900756172841, 826.3793946722225, 859.1041457876545, 892.4643289635803, 926.4599441999999, 961.0909914969136, 996.3574708543212, 1032.2593822722224, 1068.7967257506173, 1105.9695012895058, 1143.7777088888888, 1182.2213485487657, 1221.3004202691359, 1261.0149240499998, 1301.3648598913576, 1342.35022779321, 1383.971027755556, 1426.2272597783954, 1469.1189238617285, 1512.6460200055553, 1556.8085482098768, 1601.6065084746917, 1647.0399008000004, 1693.1087251858025, 1739.8129816320986, 1787.152670138889, 1835.127790706173, 1883.7383433339508, 1932.9843280222221, 1982.8657447709875, 2033.382593580247, 2084.5348744500006, 2136.322587380247, 2188.745732370988, 2241.8043094222226, 2295.498318533951, 2349.8277597061733, 2404.7926329388893, 2460.392938232099, 2516.6286755858023, 2573.499845, 2631.006446474692, 2689.148480009878, 2747.9259456055547, 2807.338843261728, 2867.387172978396, 2928.0709347555558, 2989.390128593211, 3051.344754491358, 3113.9348124499993, 3177.1603024691362]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='True airspeed (kt) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Dynamic pressure (Pa) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>

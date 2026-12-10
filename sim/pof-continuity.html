@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Flow through a contraction</title>
+<style>body{font:18px/1.5 Arial;color:#0f172a;max-width:730px;margin:4vh auto;padding:16px}small,label{font-weight:bold;color:#0369a1}h1{line-height:1.08}input,canvas{display:block;width:100%}input{height:42px}output{display:block;padding:1em;background:#f8fafc;border-left:4px solid #0369a1}button{margin:12px 0;padding:10px;background:#0f172a;color:white;border:0}</style>
+<main id="lab"><small>MERIDIAN AVIATION • SUBJECT 081</small><h1>Flow through a contraction</h1><p>A steady stream cannot accumulate air inside a sealed duct. If the cross-section narrows, the same mass must pass through a smaller area each second.</p><strong>Flow speed (m/s)</strong><canvas width="900" height="370" aria-label="Graph of Flow speed (m/s) against Duct area (m²)"></canvas><label>Duct area (m²)<input type="range" min="0" max="100" value="50"></label><output aria-live="polite"></output><button>Reset</button><p>Mass flow = density × area × speed. Only at constant density is area × speed constant.</p><small>Illustrative model for ground study. Use approved data for aircraft limits.</small></main>
+<script>
+const data={"x": [0.25, 0.2575, 0.265, 0.2725, 0.28, 0.2875, 0.295, 0.3025, 0.31, 0.3175, 0.325, 0.3325, 0.33999999999999997, 0.34750000000000003, 0.355, 0.3625, 0.37, 0.3775, 0.385, 0.39249999999999996, 0.4, 0.4075, 0.41500000000000004, 0.4225, 0.43, 0.4375, 0.445, 0.4525, 0.45999999999999996, 0.4675, 0.475, 0.48250000000000004, 0.49, 0.4975, 0.505, 0.5125, 0.52, 0.5275000000000001, 0.5349999999999999, 0.5425, 0.55, 0.5575, 0.565, 0.5725, 0.5800000000000001, 0.5875, 0.595, 0.6025, 0.61, 0.6174999999999999, 0.625, 0.6325000000000001, 0.64, 0.6475, 0.655, 0.6625, 0.6699999999999999, 0.6775, 0.685, 0.6925, 0.7, 0.7075, 0.7150000000000001, 0.7224999999999999, 0.73, 0.7375, 0.745, 0.7525, 0.76, 0.7675, 0.775, 0.7825, 0.79, 0.7975, 0.805, 0.8125, 0.82, 0.8275, 0.835, 0.8425, 0.85, 0.8575, 0.865, 0.8725, 0.88, 0.8875, 0.895, 0.9025, 0.91, 0.9175, 0.925, 0.9325, 0.94, 0.9475, 0.955, 0.9625, 0.97, 0.9775, 0.985, 0.9925, 1.0], "y": [[48.0, 46.601941747572816, 45.283018867924525, 44.03669724770642, 42.857142857142854, 41.73913043478261, 40.67796610169492, 39.66942148760331, 38.70967741935484, 37.79527559055118, 36.92307692307692, 36.090225563909776, 35.294117647058826, 34.53237410071942, 33.802816901408455, 33.10344827586207, 32.432432432432435, 31.788079470198674, 31.16883116883117, 30.573248407643316, 30.0, 29.447852760736197, 28.915662650602407, 28.402366863905325, 27.906976744186046, 27.428571428571427, 26.96629213483146, 26.519337016574585, 26.086956521739133, 25.668449197860962, 25.263157894736842, 24.870466321243523, 24.489795918367346, 24.12060301507538, 23.762376237623762, 23.414634146341466, 23.076923076923077, 22.748815165876774, 22.429906542056077, 22.119815668202765, 21.818181818181817, 21.524663677130047, 21.238938053097346, 20.96069868995633, 20.68965517241379, 20.425531914893615, 20.168067226890756, 19.91701244813278, 19.672131147540984, 19.433198380566804, 19.2, 18.972332015810274, 18.75, 18.532818532818535, 18.3206106870229, 18.11320754716981, 17.910447761194032, 17.71217712177122, 17.51824817518248, 17.32851985559567, 17.142857142857142, 16.96113074204947, 16.78321678321678, 16.60899653979239, 16.438356164383563, 16.271186440677965, 16.107382550335572, 15.9468438538206, 15.789473684210526, 15.635179153094464, 15.483870967741934, 15.335463258785943, 15.189873417721518, 15.047021943573668, 14.906832298136646, 14.76923076923077, 14.634146341463415, 14.501510574018127, 14.371257485029941, 14.243323442136498, 14.117647058823529, 13.994169096209912, 13.872832369942197, 13.753581661891117, 13.636363636363637, 13.521126760563382, 13.40782122905028, 13.29639889196676, 13.186813186813186, 13.079019073569482, 12.972972972972972, 12.868632707774799, 12.765957446808512, 12.664907651715039, 12.565445026178011, 12.467532467532468, 12.371134020618557, 12.27621483375959, 12.18274111675127, 12.090680100755668, 12.0]]}, input=document.querySelector('input'), ctx=document.querySelector('canvas').getContext('2d');
+const colors=['#0369A1','#B45309','#29735F','#475569'];
+const low=Math.min(0,...data.y.flat()), high=Math.max(0,...data.y.flat());
+const X=i=>105+7.5*i,Y=v=>310-(v-low)*280/(high-low);
+function redraw(){
+ const i=Number(input.value);
+ ctx.clearRect(0,0,900,370);ctx.font='21px Arial';
+ for(let j=0;j<=4;j++){
+  const v=low+(high-low)*j/4;
+  ctx.fillStyle='#CAD5E1';ctx.fillRect(100,Y(v),760,1);ctx.fillStyle='#0F172A';
+  ctx.fillText(Number(v.toPrecision(3)),0,Y(v)+6);ctx.fillText(Number(data.x[25*j].toPrecision(3)),X(25*j)-18,345);
+ }
+ ctx.fillRect(X(i),25,2,290);
+ const out=document.querySelector('output');out.textContent='Duct area (m²) · '+Number(data.x[i].toPrecision(5));
+ data.y.forEach((curve,j)=>{
+  ctx.beginPath();ctx.strokeStyle=colors[j];ctx.lineWidth=3;
+  curve.forEach((v,k)=>ctx.lineTo(X(k),Y(v)));ctx.stroke();
+  ctx.fillStyle=colors[j];ctx.beginPath();ctx.arc(X(i),Y(curve[i]),6,0,Math.PI*2);ctx.fill();
+  const line=document.createElement('div');line.style.color=colors[j];
+  line.textContent='Flow speed (m/s) · '+Number(curve[i].toPrecision(5));out.append(line);
+ });
+}
+input.oninput=redraw;document.querySelector('button').onclick=()=>{input.value=50;redraw()};redraw()
+</script></html>
