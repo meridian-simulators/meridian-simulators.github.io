@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.05 — Solar Time, LMT/UTC &amp; Twilight Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2; --card: #FFFFFF; --navy: #0B1E36;
+    --cyan: #0077B6; --orange: #D95D39; --magenta: #9B2265;
+    --border: #D8D5CC; --text: #1A2433; --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto;
+  }
+  header { background: var(--navy); color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px; }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.05</div>
+  <h1>Solar Time, LMT/UTC &amp; Twilight Lab</h1>
+  <p>Convert Longitude to Arc-Time (15° = 1 hr), model Solar Declination &amp; inspect Civil/Nautical/Astronomical Twilight</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Solar Declination &amp; Twilight Depressions</h2>
+    <canvas id="sunCanvas" width="420" height="330"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>UTC, Longitude &amp; Seasonal Inputs</h2>
+    <div class="control">
+      <label><span>UTC Time (Minutes of Day)</span><span id="utcVal" class="mono">12:00 UTC</span></label>
+      <input type="range" id="utcMin" min="0" max="1439" value="720">
+    </div>
+    <div class="control">
+      <label><span>Observer Longitude (−W / +E)</span><span id="lonVal" class="mono">036°E (+36°)</span></label>
+      <input type="range" id="lon" min="-180" max="180" value="36">
+    </div>
+    <div class="control">
+      <label><span>Observer Latitude (−S / +N)</span><span id="latVal" class="mono">50°N</span></label>
+      <input type="range" id="lat" min="-70" max="70" value="50">
+    </div>
+    <div class="control">
+      <label><span>Day of Year (1 = Jan 1)</span><span id="doyVal" class="mono">Day 172 (Jun 21 Solstice)</span></label>
+      <input type="range" id="doy" min="1" max="365" value="172">
+    </div>
+
+    <div class="readouts">
+      <div class="stat">
+        <div class="lbl">Longitude Arc-Time Offset</div>
+        <div class="val mono" id="outArc">+2 hr 24 min (East)</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Local Mean Time (LMT)</div>
+        <div class="val mono" id="outLmt">14:24 LMT</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">Solar Declination (δ)</div>
+        <div class="val mono" id="outDec">23.4°N</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Approx. Daylight Duration</div>
+        <div class="val mono" id="outDay">16 hr 12 min</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+
+function fmtHHMM(totalMin) {
+  const m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+function update() {
+  const utc = parseInt(document.getElementById("utcMin").value, 10);
+  const lon = parseInt(document.getElementById("lon").value, 10);
+  const lat = parseInt(document.getElementById("lat").value, 10);
+  const doy = parseInt(document.getElementById("doy").value, 10);
+
+  const arcMin = lon * 4; // 1° = 4 min
+  const lmtMin = utc + arcMin;
+  const dayShift = lmtMin >= 1440 ? " (+1d)" : lmtMin < 0 ? " (−1d)" : "";
+
+  // Solar declination approximation
+  const dec = 23.44 * Math.sin(toRad((360 / 365) * (doy - 81)));
+
+  // Sunrise hour angle (zenith 90.833° for refraction + upper limb)
+  const cosH = (Math.cos(toRad(90.833)) - Math.sin(toRad(lat)) * Math.sin(toRad(dec))) / (Math.cos(toRad(lat)) * Math.cos(toRad(dec)));
+  let dayHrs = 12;
+  if (cosH <= -1) dayHrs = 24;
+  else if (cosH >= 1) dayHrs = 0;
+  else dayHrs = (2 * toDeg(Math.acos(cosH))) / 15;
+
+  document.getElementById("utcVal").textContent = fmtHHMM(utc) + " UTC";
+  document.getElementById("lonVal").textContent = lon === 0 ? "000° (Prime Meridian)" : `${String(Math.abs(lon)).padStart(3,"0")}°${lon > 0 ? "E" : "W"} (${lon > 0 ? "+" : ""}${lon}°)`;
+  document.getElementById("latVal").textContent = lat === 0 ? "0° (Equator)" : `${Math.abs(lat)}°${lat > 0 ? "N" : "S"}`;
+
+  let season = "";
+  if (Math.abs(doy - 80) <= 3) season = " (Vernal Equinox)";
+  else if (Math.abs(doy - 172) <= 3) season = " (Jun Solstice)";
+  else if (Math.abs(doy - 266) <= 3) season = " (Autumn Equinox)";
+  else if (Math.abs(doy - 355) <= 3) season = " (Dec Solstice)";
+  document.getElementById("doyVal").textContent = `Day ${doy}${season}`;
+
+  const absArc = Math.abs(arcMin);
+  document.getElementById("outArc").textContent = `${arcMin >= 0 ? "+" : "−"}${Math.floor(absArc/60)} hr ${String(absArc%60).padStart(2,"0")} min (${lon >= 0 ? "East" : "West"})`;
+  document.getElementById("outLmt").textContent = fmtHHMM(lmtMin) + " LMT" + dayShift;
+  document.getElementById("outDec").textContent = Math.abs(dec).toFixed(1) + "°" + (dec >= 0 ? "N" : "S");
+  const dMins = Math.round(dayHrs * 60);
+  document.getElementById("outDay").textContent = `${Math.floor(dMins/60)} hr ${String(dMins%60).padStart(2,"0")} min`;
+
+  drawTwilight(dec);
+}
+
+function drawTwilight(dec) {
+  const c = document.getElementById("sunCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const w = c.width, h = c.height, horizY = 125;
+  // Sky & twilight bands below horizon
+  ctx.fillStyle = "#EFF6FF"; ctx.fillRect(20, 20, w - 40, horizY - 20);
+  ctx.fillStyle = "#DBEAFE"; ctx.fillRect(20, horizY, w - 40, 35); // Civil 0-6°
+  ctx.fillStyle = "#93C5FD"; ctx.fillRect(20, horizY + 35, w - 40, 35); // Nautical 6-12°
+  ctx.fillStyle = "#3B82F6"; ctx.fillRect(20, horizY + 70, w - 40, 35); // Astronomical 12-18°
+  ctx.fillStyle = "#0B1E36"; ctx.fillRect(20, horizY + 105, w - 40, 65); // Night >18°
+
+  // Horizon line
+  ctx.strokeStyle = "#D95D39"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(20, horizY); ctx.lineTo(w - 20, horizY); ctx.stroke();
+
+  ctx.fillStyle = "#0B1E36"; ctx.font = "bold 11px sans-serif";
+  ctx.fillText("SENSIBLE HORIZON (0° / 0°50′ Upper Limb)", 30, horizY - 6);
+  ctx.fillText("Civil Twilight (0° to −6°)", 30, horizY + 22);
+  ctx.fillText("Nautical Twilight (−6° to −12°)", 30, horizY + 57);
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillText("Astronomical Twilight (−12° to −18°)", 30, horizY + 92);
+  ctx.fillText("Full Night (Sun > 18° below horizon)", 30, horizY + 130);
+
+  // Sun indicator reflecting declination
+  const sunX = w - 75;
+  const sunY = 72 - (dec / 23.44) * 28;
+  ctx.fillStyle = "#F59E0B";
+  ctx.beginPath(); ctx.arc(sunX, sunY, 14, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#0B1E36";
+  ctx.fillText("δ " + Math.abs(dec).toFixed(1) + "°", sunX - 18, sunY + 26);
+}
+
+["utcMin","lon","lat","doy"].forEach(id => document.getElementById(id).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>

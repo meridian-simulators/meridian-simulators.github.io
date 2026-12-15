@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.03 — Airspeed, Mach &amp; Wind Triangle Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2; --card: #FFFFFF; --navy: #0B1E36;
+    --cyan: #0077B6; --orange: #D95D39; --magenta: #9B2265;
+    --border: #D8D5CC; --text: #1A2433; --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto;
+  }
+  header { background: var(--navy); color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px; }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+  .inline-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .inline-inputs input { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.03</div>
+  <h1>Airspeed, Mach &amp; Wind Triangle Lab</h1>
+  <p>Solve Heading, Groundspeed, Wind Correction Angle (WCA), Drift &amp; TAS/Mach relationships</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Navigation Wind Triangle</h2>
+    <canvas id="windCanvas" width="420" height="360"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Track, TAS &amp; Wind Inputs</h2>
+    <div class="control">
+      <label><span>Desired True Track</span><span id="trkVal" class="mono">090°T</span></label>
+      <input type="range" id="trk" min="0" max="359" value="90">
+    </div>
+    <div class="control">
+      <label><span>True Airspeed (TAS)</span><span id="tasVal" class="mono">240 kt</span></label>
+      <input type="range" id="tas" min="100" max="520" step="5" value="240">
+    </div>
+    <div class="control">
+      <label><span>Wind Direction (From °T)</span><span id="wdirVal" class="mono">030°T</span></label>
+      <input type="range" id="wdir" min="0" max="359" value="30">
+    </div>
+    <div class="control">
+      <label><span>Wind Speed (W/V)</span><span id="wspdVal" class="mono">45 kt</span></label>
+      <input type="range" id="wspd" min="0" max="140" step="5" value="45">
+    </div>
+
+    <div class="readouts">
+      <div class="stat">
+        <div class="lbl">Required True Heading</div>
+        <div class="val mono" id="outHdg">081°T</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Groundspeed (GS)</div>
+        <div class="val mono" id="outGs">215 kt</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">WCA &amp; Drift Angle</div>
+        <div class="val mono" id="outWca">−9.3° WCA / 9.3°R Drift</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Head/Tail &amp; Crosswind</div>
+        <div class="val mono" id="outComp">22 kt HW · 39 kt L</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>TAS, Local Speed of Sound (LSS) &amp; Mach Converter (LSS = 38.94 × √T_K)</h2>
+  <div class="inline-inputs">
+    <div>
+      <label style="font-size:12px;font-weight:600;">Calibrated Airspeed (CAS, kt)</label>
+      <input type="number" id="casIn" value="280">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Pressure Altitude (ft)</label>
+      <input type="number" id="altIn" value="30000" step="1000">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Static Air Temp (SAT, °C)</label>
+      <input type="number" id="satIn" value="-45">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat">
+      <div class="lbl">Approx. TAS &amp; Local Speed of Sound</div>
+      <div class="val mono" id="outTasLss">456 kt TAS · LSS 588 kt</div>
+    </div>
+    <div class="stat orange">
+      <div class="lbl">Mach Number (M = TAS ÷ LSS)</div>
+      <div class="val mono" id="outMach">M 0.78</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+const norm360 = d => ((Math.round(d) % 360) + 360) % 360;
+const pad3 = d => String(norm360(d)).padStart(3, "0");
+
+function update() {
+  const trk = parseFloat(document.getElementById("trk").value);
+  const tas = parseFloat(document.getElementById("tas").value);
+  const wdir = parseFloat(document.getElementById("wdir").value);
+  const wspd = parseFloat(document.getElementById("wspd").value);
+
+  document.getElementById("trkVal").textContent = pad3(trk) + "°T";
+  document.getElementById("tasVal").textContent = tas + " kt";
+  document.getElementById("wdirVal").textContent = pad3(wdir) + "°T";
+  document.getElementById("wspdVal").textContent = wspd + " kt";
+
+  // Wind vector (direction TO)
+  const wTo = toRad(wdir + 180);
+  const trkRad = toRad(trk);
+  // Angle of wind-from relative to desired track
+  const relWind = toRad(wdir - trk);
+  const xw = wspd * Math.sin(relWind); // + from right, - from left
+  const hw = wspd * Math.cos(relWind); // + headwind, - tailwind
+
+  const sinWca = Math.max(-0.98, Math.min(0.98, xw / tas));
+  const wcaDeg = toDeg(Math.asin(sinWca));
+  const hdg = norm360(trk + wcaDeg);
+  const gs = Math.max(0, tas * Math.cos(toRad(wcaDeg)) - hw);
+  const driftDeg = -wcaDeg;
+
+  document.getElementById("outHdg").textContent = pad3(hdg) + "°T";
+  document.getElementById("outGs").textContent = Math.round(gs) + " kt";
+  document.getElementById("outWca").textContent = `${wcaDeg >= 0 ? "+" : ""}${wcaDeg.toFixed(1)}° WCA / ${Math.abs(driftDeg).toFixed(1)}°${driftDeg >= 0 ? "R" : "L"} Drift`;
+  const hwLbl = hw >= 0 ? `${Math.round(hw)} kt HW` : `${Math.round(Math.abs(hw))} kt TW`;
+  const xwLbl = `${Math.round(Math.abs(xw))} kt ${xw >= 0 ? "R" : "L"}`;
+  document.getElementById("outComp").textContent = `${hwLbl} · ${xwLbl}`;
+
+  drawTriangle(trk, hdg, wdir, tas, wspd, gs);
+}
+
+function drawTriangle(trk, hdg, wdir, tas, wspd, gs) {
+  const c = document.getElementById("windCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const cx = c.width / 2, cy = c.height / 2;
+  const maxV = Math.max(tas, gs, 150);
+  const scale = 130 / maxV;
+
+  const vec = (deg, mag) => {
+    const r = (deg - 90) * Math.PI / 180;
+    return { x: mag * scale * Math.cos(r), y: mag * scale * Math.sin(r) };
+  };
+
+  const vHdg = vec(hdg, tas);
+  const vWind = vec(wdir + 180, wspd);
+  const vTrk = vec(trk, gs);
+
+  const startX = cx - vTrk.x * 0.45;
+  const startY = cy - vTrk.y * 0.45;
+  const airX = startX + vHdg.x;
+  const airY = startY + vHdg.y;
+  const endX = startX + vTrk.x;
+  const endY = startY + vTrk.y;
+
+  function arrow(x1, y1, x2, y2, color, label, dashed = false) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 10 * Math.cos(ang - 0.35), y2 - 10 * Math.sin(ang - 0.35));
+    ctx.lineTo(x2 - 10 * Math.cos(ang + 0.35), y2 - 10 * Math.sin(ang + 0.35));
+    ctx.closePath(); ctx.fill();
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(label, (x1 + x2) / 2 + 6, (y1 + y2) / 2 - 6);
+    ctx.restore();
+  }
+
+  arrow(startX, startY, airX, airY, "#0077B6", `HDG/TAS ${Math.round(tas)}kt`, true);
+  if (wspd > 0) arrow(airX, airY, endX, endY, "#9B2265", `W/V ${Math.round(wspd)}kt`);
+  arrow(startX, startY, endX, endY, "#D95D39", `TRK/GS ${Math.round(gs)}kt`);
+}
+
+function updateMach() {
+  const cas = Math.max(50, parseFloat(document.getElementById("casIn").value) || 280);
+  const alt = Math.max(0, parseFloat(document.getElementById("altIn").value) || 30000);
+  const sat = parseFloat(document.getElementById("satIn").value) ?? -45;
+  const tk = sat + 273.15;
+  const lss = 38.94 * Math.sqrt(Math.max(150, tk));
+  // Standard ATPL compressibility-adjusted TAS approximation
+  const rhoRatio = Math.pow(1 - (0.0065 * Math.min(36089, alt)) / 288.15, 4.256) * (288.15 / Math.max(150, tk));
+  const eas = cas * (1 - 0.0000005 * alt * (cas / 300));
+  const tas = eas / Math.sqrt(Math.max(0.15, rhoRatio));
+  const mach = tas / lss;
+  document.getElementById("outTasLss").textContent = `${Math.round(tas)} kt TAS · LSS ${Math.round(lss)} kt`;
+  document.getElementById("outMach").textContent = `M ${mach.toFixed(2)}`;
+}
+
+["trk","tas","wdir","wspd"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["casIn","altIn","satIn"].forEach(id => document.getElementById(id).addEventListener("input", updateMach));
+update();
+updateMach();
+</script>
+<p style="margin:16px 0"><a href="061.html#crp5">Open the CRP-5 Flight Computer</a></p>
+</body>
+</html>

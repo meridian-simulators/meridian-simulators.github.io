@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.01 — Great Circle, Rhumb Line &amp; Earth Models Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --navy: #0B1E36;
+    --cyan: #0077B6;
+    --orange: #D95D39;
+    --magenta: #9B2265;
+    --border: #D8D5CC;
+    --text: #1A2433;
+    --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  header .tag {
+    font-size: 11px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: #7CC6FE;
+    font-weight: 700;
+  }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--navy);
+    border-bottom: 2px solid var(--navy);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+  }
+  canvas {
+    width: 100%;
+    height: auto;
+    background: #FDFCF9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+  }
+  .control { margin-bottom: 12px; }
+  .control label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .readouts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: var(--bg);
+    border-left: 4px solid var(--cyan);
+    padding: 10px;
+    border-radius: 6px;
+  }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 17px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+  .sub-panel { margin-top: 16px; }
+  .inline-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .inline-inputs input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.01</div>
+  <h1>Great Circle, Rhumb Line &amp; Earth Models Lab</h1>
+  <p>Interactive spherical navigation, departure, vertex &amp; geoid/ellipsoid height explorer (Pages 01–07)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Spherical Route &amp; Graticule View</h2>
+    <canvas id="globeCanvas" width="420" height="360"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:#D95D39"></i>Great Circle (Shortest)</span>
+      <span><i class="dot" style="background:#0077B6"></i>Rhumb Line (Constant Track)</span>
+      <span><i class="dot" style="background:#9B2265"></i>GC Vertex</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Route Coordinates &amp; Readouts</h2>
+    <div class="control">
+      <label><span>Start Latitude (φ₁)</span><span id="lat1Val" class="mono">60°N</span></label>
+      <input type="range" id="lat1" min="-75" max="75" value="60">
+    </div>
+    <div class="control">
+      <label><span>Start Longitude (λ₁)</span><span id="lon1Val" class="mono">045°W</span></label>
+      <input type="range" id="lon1" min="-170" max="170" value="-45">
+    </div>
+    <div class="control">
+      <label><span>End Latitude (φ₂)</span><span id="lat2Val" class="mono">60°N</span></label>
+      <input type="range" id="lat2" min="-75" max="75" value="60">
+    </div>
+    <div class="control">
+      <label><span>End Longitude (λ₂)</span><span id="lon2Val" class="mono">045°E</span></label>
+      <input type="range" id="lon2" min="-170" max="170" value="45">
+    </div>
+
+    <div class="readouts">
+      <div class="stat orange">
+        <div class="lbl">Great-Circle Distance</div>
+        <div class="val mono" id="gcDist">2,485 NM</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Rhumb-Line Distance</div>
+        <div class="val mono" id="rlDist">2,700 NM</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">GC Initial → Final Track</div>
+        <div class="val mono" id="gcTracks">049.1°T → 130.9°T</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Rhumb Track &amp; Savings</div>
+        <div class="val mono" id="rlTrack">090.0°T (215 NM)</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">GC Vertex Latitude</div>
+        <div class="val mono" id="vertexVal">67.8°N</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Mean-Lat Departure</div>
+        <div class="val mono" id="depVal">2,700 NM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>Page 01 Check: Ellipsoid vs. Orthometric Height (h = H + N)</h2>
+  <div class="inline-inputs">
+    <div>
+      <label style="font-size:12px;font-weight:600;">Orthometric Height H (m above Geoid)</label>
+      <input type="number" id="orthoH" value="420">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Geoid Undulation N (m, signed)</label>
+      <input type="number" id="geoidN" value="-28">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat">
+      <div class="lbl">GNSS Ellipsoid Height (h)</div>
+      <div class="val mono" id="ellipH">392 m</div>
+    </div>
+    <div class="stat orange">
+      <div class="lbl">Surface Relationship</div>
+      <div class="val" style="font-size:14px;" id="geoidNote">Geoid lies 28 m below WGS-84 ellipsoid</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+const norm360 = d => ((d % 360) + 360) % 360;
+
+function fmtLat(v) { return Math.abs(v) + "°" + (v >= 0 ? "N" : "S"); }
+function fmtLon(v) { return String(Math.abs(v)).padStart(3, "0") + "°" + (v >= 0 ? "E" : "W"); }
+
+function update() {
+  const lat1 = parseFloat(document.getElementById("lat1").value);
+  const lon1 = parseFloat(document.getElementById("lon1").value);
+  const lat2 = parseFloat(document.getElementById("lat2").value);
+  const lon2 = parseFloat(document.getElementById("lon2").value);
+
+  document.getElementById("lat1Val").textContent = fmtLat(lat1);
+  document.getElementById("lon1Val").textContent = fmtLon(lon1);
+  document.getElementById("lat2Val").textContent = fmtLat(lat2);
+  document.getElementById("lon2Val").textContent = fmtLon(lon2);
+
+  const p1 = toRad(lat1), p2 = toRad(lat2);
+  let dLon = lon2 - lon1;
+  if (dLon > 180) dLon -= 360;
+  if (dLon < -180) dLon += 360;
+  const dl = toRad(dLon);
+
+  // Great circle central angle
+  const cosSigma = Math.min(1, Math.max(-1, Math.sin(p1)*Math.sin(p2) + Math.cos(p1)*Math.cos(p2)*Math.cos(dl)));
+  const sigma = Math.acos(cosSigma);
+  const gcNm = toDeg(sigma) * 60;
+
+  // Initial & final GC track
+  const initTc = norm360(toDeg(Math.atan2(Math.sin(dl)*Math.cos(p2), Math.cos(p1)*Math.sin(p2) - Math.sin(p1)*Math.cos(p2)*Math.cos(dl))));
+  const revTc = norm360(toDeg(Math.atan2(-Math.sin(dl)*Math.cos(p1), Math.cos(p2)*Math.sin(p1) - Math.sin(p2)*Math.cos(p1)*Math.cos(dl))));
+  const finalTc = norm360(revTc + 180);
+
+  // Vertex latitude (Clairaut's relation: cos(lat_v) = cos(lat1) * |sin(initTc)|)
+  const cosVertex = Math.min(1, Math.abs(Math.cos(p1) * Math.sin(toRad(initTc))));
+  const vertexDeg = toDeg(Math.acos(cosVertex));
+  const vertexHemi = (lat1 + lat2 >= 0) ? "N" : "S";
+
+  // Rhumb line
+  const psi1 = Math.log(Math.tan(Math.PI/4 + p1/2));
+  const psi2 = Math.log(Math.tan(Math.PI/4 + p2/2));
+  const dPsi = psi2 - psi1;
+  const dPhi = p2 - p1;
+  const q = Math.abs(dPsi) > 1e-9 ? dPhi / dPsi : Math.cos(p1);
+  const rlRad = Math.hypot(dPhi, q * dl);
+  const rlNm = toDeg(rlRad) * 60;
+  const rlTc = norm360(toDeg(Math.atan2(dl, dPsi)));
+  const saved = Math.max(0, rlNm - gcNm);
+
+  const meanLat = (lat1 + lat2) / 2;
+  const dep = Math.abs(dLon) * 60 * Math.cos(toRad(meanLat));
+
+  document.getElementById("gcDist").textContent = Math.round(gcNm).toLocaleString() + " NM";
+  document.getElementById("rlDist").textContent = Math.round(rlNm).toLocaleString() + " NM";
+  document.getElementById("gcTracks").textContent = initTc.toFixed(1).padStart(5,"0") + "°T → " + finalTc.toFixed(1).padStart(5,"0") + "°T";
+  document.getElementById("rlTrack").textContent = rlTc.toFixed(1).padStart(5,"0") + "°T (" + Math.round(saved) + " NM saved)";
+  document.getElementById("vertexVal").textContent = vertexDeg.toFixed(1) + "°" + vertexHemi;
+  document.getElementById("depVal").textContent = Math.round(dep).toLocaleString() + " NM";
+
+  drawGlobe(lat1, lon1, lat2, lon2, dLon);
+}
+
+function drawGlobe(lat1, lon1, lat2, lon2, dLon) {
+  const c = document.getElementById("globeCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const cx = c.width / 2, cy = c.height / 2, R = 145;
+  const centerLon = lon1 + dLon / 2;
+  const centerLat = (lat1 + lat2) / 2 * 0.45;
+
+  function proj(lat, lon) {
+    const p = toRad(lat), l = toRad(lon - centerLon), p0 = toRad(centerLat);
+    const x = R * Math.cos(p) * Math.sin(l);
+    const y = -R * (Math.cos(p0)*Math.sin(p) - Math.sin(p0)*Math.cos(p)*Math.cos(l));
+    const z = Math.sin(p0)*Math.sin(p) + Math.cos(p0)*Math.cos(p)*Math.cos(l);
+    return { x: cx + x, y: cy + y, vis: z >= -0.05 };
+  }
+
+  // Earth disk
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = "#EFF6FF";
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#0B1E36";
+  ctx.stroke();
+
+  // Graticule
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 1;
+  for (let lat = -60; lat <= 60; lat += 30) {
+    ctx.beginPath();
+    let started = false;
+    for (let lon = -180; lon <= 180; lon += 5) {
+      const pt = proj(lat, lon);
+      if (pt.vis) {
+        if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+        else ctx.lineTo(pt.x, pt.y);
+      } else { started = false; }
+    }
+    ctx.stroke();
+  }
+  for (let lon = -180; lon < 180; lon += 30) {
+    ctx.beginPath();
+    let started = false;
+    for (let lat = -85; lat <= 85; lat += 5) {
+      const pt = proj(lat, lon);
+      if (pt.vis) {
+        if (!started) { ctx.moveTo(pt.x, pt.y); started = true; }
+        else ctx.lineTo(pt.x, pt.y);
+      } else { started = false; }
+    }
+    ctx.stroke();
+  }
+
+  // Equator highlight
+  ctx.strokeStyle = "#94A3B8";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let lon = -180; lon <= 180; lon += 4) {
+    const pt = proj(0, lon);
+    if (pt.vis) ctx.lineTo(pt.x, pt.y);
+  }
+  ctx.stroke();
+
+  // Rhumb line path
+  ctx.strokeStyle = "#0077B6";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  const psi1 = Math.log(Math.tan(Math.PI/4 + toRad(lat1)/2));
+  const psi2 = Math.log(Math.tan(Math.PI/4 + toRad(lat2)/2));
+  for (let i = 0; i <= 40; i++) {
+    const f = i / 40;
+    const psi = psi1 + f * (psi2 - psi1);
+    const lat = toDeg(2 * Math.atan(Math.exp(psi)) - Math.PI / 2);
+    const lon = lon1 + f * dLon;
+    const pt = proj(lat, lon);
+    if (i === 0) ctx.moveTo(pt.x, pt.y);
+    else ctx.lineTo(pt.x, pt.y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Great circle SLERP path
+  const p1 = toRad(lat1), l1 = toRad(lon1), p2 = toRad(lat2), l2 = toRad(lon2);
+  const v1 = [Math.cos(p1)*Math.cos(l1), Math.cos(p1)*Math.sin(l1), Math.sin(p1)];
+  const v2 = [Math.cos(p2)*Math.cos(l2), Math.cos(p2)*Math.sin(l2), Math.sin(p2)];
+  const dot = Math.min(1, Math.max(-1, v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2]));
+  const omega = Math.acos(dot);
+
+  ctx.strokeStyle = "#D95D39";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  let maxAbsLat = -1, vPt = null;
+  for (let i = 0; i <= 50; i++) {
+    const f = i / 50;
+    let v;
+    if (omega < 1e-5) v = v1;
+    else {
+      const a = Math.sin((1 - f) * omega) / Math.sin(omega);
+      const b = Math.sin(f * omega) / Math.sin(omega);
+      v = [a*v1[0] + b*v2[0], a*v1[1] + b*v2[1], a*v1[2] + b*v2[2]];
+    }
+    const lat = toDeg(Math.asin(Math.min(1, Math.max(-1, v[2]))));
+    const lon = toDeg(Math.atan2(v[1], v[0]));
+    const pt = proj(lat, lon);
+    if (Math.abs(lat) > maxAbsLat) { maxAbsLat = Math.abs(lat); vPt = pt; }
+    if (i === 0) ctx.moveTo(pt.x, pt.y);
+    else ctx.lineTo(pt.x, pt.y);
+  }
+  ctx.stroke();
+
+  // Vertex dot
+  if (vPt) {
+    ctx.fillStyle = "#9B2265";
+    ctx.beginPath(); ctx.arc(vPt.x, vPt.y, 4.5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Endpoints
+  [proj(lat1, lon1), proj(lat2, lon2)].forEach((pt, idx) => {
+    ctx.fillStyle = "#0B1E36";
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 10px sans-serif";
+    ctx.fillText(idx === 0 ? "A" : "B", pt.x - 3.5, pt.y + 3.5);
+  });
+}
+
+function updateHeight() {
+  const H = parseFloat(document.getElementById("orthoH").value) || 0;
+  const N = parseFloat(document.getElementById("geoidN").value) || 0;
+  const h = H + N;
+  document.getElementById("ellipH").textContent = h.toFixed(1) + " m";
+  document.getElementById("geoidNote").textContent = N < 0
+    ? `Geoid lies ${Math.abs(N)} m below WGS-84 ellipsoid`
+    : `Geoid lies ${N} m above WGS-84 ellipsoid`;
+}
+
+["lat1","lon1","lat2","lon2"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["orthoH","geoidN"].forEach(id => document.getElementById(id).addEventListener("input", updateHeight));
+update();
+updateHeight();
+</script>
+</body>
+</html>

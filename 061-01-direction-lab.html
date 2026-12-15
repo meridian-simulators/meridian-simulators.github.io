@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.01 — Three Norths, Variation &amp; Bearing Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --navy: #0B1E36;
+    --cyan: #0077B6;
+    --orange: #D95D39;
+    --magenta: #9B2265;
+    --border: #D8D5CC;
+    --text: #1A2433;
+    --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 17px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+  .inline-inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .inline-inputs input { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.01</div>
+  <h1>Three Norths, Variation &amp; Bearing Lab</h1>
+  <p>Convert True, Magnetic &amp; Compass headings across 000°, plot Relative Bearings &amp; update Epoch Variation (Pages 08–15)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Compass Rose &amp; North References</h2>
+    <canvas id="roseCanvas" width="420" height="370"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Track, Wind Correction &amp; Compass Chain</h2>
+    <div class="control">
+      <label><span>Intended True Track (°T)</span><span id="trkVal" class="mono">272°T</span></label>
+      <input type="range" id="trk" min="0" max="359" value="272">
+    </div>
+    <div class="control">
+      <label><span>Wind Heading Correction (+R / −L)</span><span id="wcaVal" class="mono">+6° (Right)</span></label>
+      <input type="range" id="wca" min="-25" max="25" value="6">
+    </div>
+    <div class="control">
+      <label><span>Magnetic Variation (+E / −W)</span><span id="varVal" class="mono">11°W (−11°)</span></label>
+      <input type="range" id="varDeg" min="-30" max="30" value="-11">
+    </div>
+    <div class="control">
+      <label><span>Compass Deviation (+E / −W)</span><span id="devVal" class="mono">3°E (+3°)</span></label>
+      <input type="range" id="devDeg" min="-15" max="15" value="3">
+    </div>
+    <div class="control">
+      <label><span>Relative Bearing to Traffic (RBI)</span><span id="rbiVal" class="mono">040°</span></label>
+      <input type="range" id="rbi" min="0" max="359" value="40">
+    </div>
+
+    <div class="readouts">
+      <div class="stat">
+        <div class="lbl">True Heading (H = T + W)</div>
+        <div class="val mono" id="hdgT">278°T</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Magnetic Heading (M = T − V)</div>
+        <div class="val mono" id="hdgM">289°M</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">Compass Steer (C = M − d)</div>
+        <div class="val mono" id="hdgC">286°C</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">True Bearing (B = H + β)</div>
+        <div class="val mono" id="brgT">318°T</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>Page 11 Check: Update Variation from Chart Epoch (East Positive, West Negative)</h2>
+  <div class="inline-inputs">
+    <div>
+      <label style="font-size:12px;font-weight:600;">Epoch Variation (arcmin, −W / +E)</label>
+      <input type="number" id="epVar" value="-20">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Annual Change (′/yr, −W / +E)</label>
+      <input type="number" id="annChg" value="8">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Elapsed Years</label>
+      <input type="number" id="elYrs" value="4">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat orange">
+      <div class="lbl">Total Signed Change</div>
+      <div class="val mono" id="totChg">+32′ East</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Updated Variation</div>
+      <div class="val mono" id="updVar">0°12′E (+12′)</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const norm360 = d => ((Math.round(d) % 360) + 360) % 360;
+const pad3 = d => String(norm360(d)).padStart(3, "0");
+const toRad = d => (d - 90) * Math.PI / 180;
+
+function update() {
+  const trk = parseInt(document.getElementById("trk").value, 10);
+  const wca = parseInt(document.getElementById("wca").value, 10);
+  const v = parseInt(document.getElementById("varDeg").value, 10);
+  const d = parseInt(document.getElementById("devDeg").value, 10);
+  const rbi = parseInt(document.getElementById("rbi").value, 10);
+
+  const th = norm360(trk + wca);
+  const mh = norm360(th - v);
+  const ch = norm360(mh - d);
+  const tb = norm360(th + rbi);
+
+  document.getElementById("trkVal").textContent = pad3(trk) + "°T";
+  document.getElementById("wcaVal").textContent = (wca >= 0 ? "+" : "") + wca + "° (" + (wca >= 0 ? "Right" : "Left") + ")";
+  document.getElementById("varVal").textContent = v === 0 ? "0° (Agonic)" : `${Math.abs(v)}°${v > 0 ? "E" : "W"} (${v > 0 ? "+" : ""}${v}°)`;
+  document.getElementById("devVal").textContent = d === 0 ? "0°" : `${Math.abs(d)}°${d > 0 ? "E" : "W"} (${d > 0 ? "+" : ""}${d}°)`;
+  document.getElementById("rbiVal").textContent = pad3(rbi) + "°";
+
+  document.getElementById("hdgT").textContent = pad3(th) + "°T";
+  document.getElementById("hdgM").textContent = pad3(mh) + "°M";
+  document.getElementById("hdgC").textContent = pad3(ch) + "°C";
+  document.getElementById("brgT").textContent = pad3(tb) + "°T";
+
+  drawRose(trk, th, v, d, tb);
+}
+
+function drawRose(trk, th, v, d, tb) {
+  const c = document.getElementById("roseCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const cx = c.width / 2, cy = c.height / 2 + 8, R = 135;
+
+  // Outer compass circle
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFFFFF"; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = "#0B1E36"; ctx.stroke();
+
+  // Ticks
+  for (let a = 0; a < 360; a += 10) {
+    const r1 = a % 30 === 0 ? R - 12 : R - 6;
+    const rad = toRad(a);
+    ctx.beginPath();
+    ctx.moveTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
+    ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad));
+    ctx.strokeStyle = "#64748B";
+    ctx.lineWidth = a % 30 === 0 ? 1.8 : 1;
+    ctx.stroke();
+  }
+
+  function ray(deg, len, color, label, dashed = false) {
+    const rad = toRad(deg);
+    const x2 = cx + len * Math.cos(rad), y2 = cy + len * Math.sin(rad);
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.5;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(x2, y2, 4, 0, Math.PI * 2); ctx.fill();
+    const lx = cx + (len + 18) * Math.cos(rad) - 14;
+    const ly = cy + (len + 18) * Math.sin(rad) + 4;
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(label, lx, ly);
+    ctx.restore();
+  }
+
+  // North references
+  ray(0, R - 18, "#0B1E36", "TN 000°");
+  ray(v, R - 28, "#D95D39", "MN");
+  ray(v + d, R - 38, "#9B2265", "CN");
+
+  // Track, Heading, Bearing
+  ray(trk, R - 16, "#0077B6", "TRK", true);
+  ray(th, R - 10, "#0B1E36", "HDG");
+  ray(tb, R - 22, "#16A34A", "BRG", true);
+}
+
+function updateEpoch() {
+  const a = parseFloat(document.getElementById("epVar").value) || 0;
+  const rate = parseFloat(document.getElementById("annChg").value) || 0;
+  const yrs = parseFloat(document.getElementById("elYrs").value) || 0;
+  const q = rate * yrs;
+  const v = a + q;
+  const deg = Math.floor(Math.abs(v) / 60);
+  const min = Math.round(Math.abs(v) % 60);
+  const hemi = v === 0 ? "" : (v > 0 ? "E" : "W");
+  document.getElementById("totChg").textContent = `${q >= 0 ? "+" : ""}${q}′ ${q >= 0 ? "East" : "West"}`;
+  document.getElementById("updVar").textContent = `${deg}°${String(min).padStart(2,"0")}′${hemi} (${v >= 0 ? "+" : ""}${v}′)`;
+}
+
+["trk","wca","varDeg","devDeg","rbi"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["epVar","annChg","elYrs"].forEach(id => document.getElementById(id).addEventListener("input", updateEpoch));
+update();
+updateEpoch();
+</script>
+</body>
+</html>

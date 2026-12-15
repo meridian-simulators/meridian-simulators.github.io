@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.04 — IRS Schuler Tuning &amp; FMS RNP/ANP Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2; --card: #FFFFFF; --navy: #0B1E36;
+    --cyan: #0077B6; --orange: #D95D39; --magenta: #9B2265;
+    --border: #D8D5CC; --text: #1A2433; --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto;
+  }
+  header { background: var(--navy); color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px; }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  select, input[type="range"] {
+    width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.04</div>
+  <h1>IRS Schuler Tuning &amp; FMS RNP/ANP Lab</h1>
+  <p>Visualize 84.4-minute Schuler error oscillation, FMS radio/GNSS updating &amp; RNP containment</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>84.4-Minute Schuler Oscillation &amp; Radial Drift</h2>
+    <canvas id="irsCanvas" width="420" height="330"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Flight Time, Sensor Mix &amp; RNP Mode</h2>
+    <div class="control">
+      <label><span>Elapsed Flight Time (t)</span><span id="timeVal" class="mono">169 min (2.0 Schuler cycles)</span></label>
+      <input type="range" id="fltTime" min="0" max="360" step="1" value="169">
+    </div>
+    <div class="control">
+      <label><span>Active FMS Position Update Source</span></label>
+      <select id="fmsSrc">
+        <option value="gnss">GNSS + Triple IRS (Highest Integrity)</option>
+        <option value="dmedme">DME/DME + IRS (2+ DME Stations)</option>
+        <option value="vordme">VOR/DME + IRS (Co-located Navaid)</option>
+        <option value="irs">Pure IRS Coasting (No Radio/GNSS Update)</option>
+      </select>
+    </div>
+    <div class="control">
+      <label><span>Airspace RNP Requirement</span></label>
+      <select id="rnpReq">
+        <option value="0.3">RNP APCH (0.30 NM)</option>
+        <option value="1.0" selected>RNP 1 Terminal (1.00 NM)</option>
+        <option value="2.0">RNP 2 Continental (2.00 NM)</option>
+        <option value="4.0">RNP 4 Oceanic (4.00 NM)</option>
+      </select>
+    </div>
+
+    <div class="readouts">
+      <div class="stat">
+        <div class="lbl">Pure IRS Drift (≤ 2 NM/hr)</div>
+        <div class="val mono" id="outIrs">5.6 NM</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">FMS Actual Nav Performance (ANP)</div>
+        <div class="val mono" id="outAnp">0.04 NM</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">RNP Integrity Status</div>
+        <div class="val mono" id="outStatus">COMPLIANT (ANP ≤ RNP)</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Schuler Period (2π√(R/g))</div>
+        <div class="val mono">84.4 min</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function update() {
+  const t = parseInt(document.getElementById("fltTime").value, 10);
+  const src = document.getElementById("fmsSrc").value;
+  const rnp = parseFloat(document.getElementById("rnpReq").value);
+
+  const cycles = t / 84.4;
+  document.getElementById("timeVal").textContent = `${t} min (${cycles.toFixed(2)} cycles)`;
+
+  const irsErr = (t / 60) * 2.0; // 2.0 NM/hr certification bound
+  let anp = 0.04;
+  if (src === "gnss") anp = 0.04;
+  else if (src === "dmedme") anp = 0.25;
+  else if (src === "vordme") anp = 0.85;
+  else anp = Math.max(0.15, irsErr);
+
+  const ok = anp <= rnp;
+  document.getElementById("outIrs").textContent = irsErr.toFixed(2) + " NM";
+  document.getElementById("outAnp").textContent = anp.toFixed(2) + " NM";
+  const stEl = document.getElementById("outStatus");
+  stEl.textContent = ok ? "COMPLIANT (ANP ≤ RNP)" : "UNABLE RNP (ANP > RNP)";
+  stEl.style.color = ok ? "#16A34A" : "#D95D39";
+
+  drawSchuler(t);
+}
+
+function drawSchuler(t) {
+  const c = document.getElementById("irsCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const x0 = 42, x1 = c.width - 20, yMid = c.height / 2;
+  // Axes
+  ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(x0, 25); ctx.lineTo(x0, c.height - 25);
+  ctx.moveTo(x0, yMid); ctx.lineTo(x1, yMid); ctx.stroke();
+
+  // 84.4-min bounded Schuler velocity/tilt wave
+  ctx.strokeStyle = "#0077B6"; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let min = 0; min <= 360; min += 2) {
+    const px = x0 + (min / 360) * (x1 - x0);
+    const py = yMid - Math.sin((min / 84.4) * Math.PI * 2) * 55;
+    if (min === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Gyro drift ramp (unbounded linear growth)
+  ctx.strokeStyle = "#D95D39"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+  ctx.beginPath();
+  ctx.moveTo(x0, yMid);
+  ctx.lineTo(x1, yMid - 115);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Current time marker
+  const curX = x0 + (t / 360) * (x1 - x0);
+  const curY = yMid - Math.sin((t / 84.4) * Math.PI * 2) * 55;
+  ctx.strokeStyle = "#9B2265"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(curX, 25); ctx.lineTo(curX, c.height - 25); ctx.stroke();
+  ctx.fillStyle = "#9B2265";
+  ctx.beginPath(); ctx.arc(curX, curY, 5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = "#0077B6"; ctx.font = "bold 11px sans-serif";
+  ctx.fillText("Schuler Loop (84.4 min bounded)", x0 + 10, 38);
+  ctx.fillStyle = "#D95D39";
+  ctx.fillText("Gyro Drift Envelope (≤ 2 NM/hr)", x0 + 10, 54);
+}
+
+["fltTime","fmsSrc","rnpReq"].forEach(id => document.getElementById(id).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>
