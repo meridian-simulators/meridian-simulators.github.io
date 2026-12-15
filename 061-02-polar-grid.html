@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.02 — Polar Grid Navigation &amp; Grivation Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --navy: #0B1E36;
+    --cyan: #0077B6;
+    --orange: #D95D39;
+    --magenta: #9B2265;
+    --border: #D8D5CC;
+    --text: #1A2433;
+    --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  select, input[type="range"], input[type="number"] {
+    width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.02</div>
+  <h1>Polar Grid Navigation &amp; Grivation Lab</h1>
+  <p>Convert True, Magnetic &amp; Grid tracks across 000°G and compute slant-to-horizontal DME range (Pages 33–38)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Polar Chart &amp; Parallel Grid North (000° Datum)</h2>
+    <canvas id="polarCanvas" width="420" height="360"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Grid Convergence &amp; Grivation Solver</h2>
+    <div class="control">
+      <label><span>Polar Hemisphere (Greenwich 000° Datum)</span></label>
+      <select id="hemi">
+        <option value="1">North Polar (g = +Δλ)</option>
+        <option value="-1">South Polar (g = −Δλ)</option>
+      </select>
+    </div>
+    <div class="control">
+      <label><span>Fix Longitude (Δλ, −W / +E)</span><span id="lonVal" class="mono">040°E (+40°)</span></label>
+      <input type="range" id="lon" min="-170" max="170" value="40">
+    </div>
+    <div class="control">
+      <label><span>Magnetic Variation (+E / −W)</span><span id="varVal" class="mono">10°W (−10°)</span></label>
+      <input type="range" id="varDeg" min="-60" max="60" value="-10">
+    </div>
+    <div class="control">
+      <label><span>True Track (°T)</span><span id="trkVal" class="mono">055°T</span></label>
+      <input type="range" id="trkT" min="0" max="359" value="55">
+    </div>
+
+    <div class="readouts">
+      <div class="stat orange">
+        <div class="lbl">Grid Convergence (g)</div>
+        <div class="val mono" id="outG">+40°</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">Grivation (gv = g − v)</div>
+        <div class="val mono" id="outGv">+50°E</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Magnetic Track (M = T − v)</div>
+        <div class="val mono" id="outM">065°M</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Grid Track (G = T − g = M − gv)</div>
+        <div class="val mono" id="outGrid">015°G</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>Page 38 Check: DME Slant Range to Horizontal Map Range (r = √(s² − h²))</h2>
+  <div class="grid">
+    <div>
+      <label style="font-size:12px;font-weight:600;">DME Slant Range s (NM)</label>
+      <input type="number" id="dmeS" value="5" step="0.5">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Vertical Separation h (NM, 6,076 ft = 1 NM)</label>
+      <input type="number" id="dmeH" value="3" step="0.5">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat">
+      <div class="lbl">Horizontal Plot Radius (r)</div>
+      <div class="val mono" id="dmeR">4.00 NM</div>
+    </div>
+    <div class="stat orange">
+      <div class="lbl">Slant-Range Excess</div>
+      <div class="val mono" id="dmeDiff">+1.00 NM</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const norm360 = d => ((Math.round(d) % 360) + 360) % 360;
+const pad3 = d => String(norm360(d)).padStart(3, "0");
+const toRad = d => d * Math.PI / 180;
+
+function update() {
+  const s = parseInt(document.getElementById("hemi").value, 10);
+  const lon = parseInt(document.getElementById("lon").value, 10);
+  const v = parseInt(document.getElementById("varDeg").value, 10);
+  const trkT = parseInt(document.getElementById("trkT").value, 10);
+
+  const g = s * lon;
+  const gv = g - v;
+  const trkM = norm360(trkT - v);
+  const trkG = norm360(trkT - g);
+
+  document.getElementById("lonVal").textContent = lon === 0 ? "000° (Datum)" : `${pad3(Math.abs(lon))}°${lon > 0 ? "E" : "W"} (${lon > 0 ? "+" : ""}${lon}°)`;
+  document.getElementById("varVal").textContent = v === 0 ? "0°" : `${Math.abs(v)}°${v > 0 ? "E" : "W"} (${v > 0 ? "+" : ""}${v}°)`;
+  document.getElementById("trkVal").textContent = pad3(trkT) + "°T";
+
+  document.getElementById("outG").textContent = (g >= 0 ? "+" : "") + g + "°";
+  document.getElementById("outGv").textContent = gv === 0 ? "0°" : `${gv > 0 ? "+" : ""}${gv}° (${Math.abs(gv)}°${gv > 0 ? "E" : "W"})`;
+  document.getElementById("outM").textContent = pad3(trkM) + "°M";
+  document.getElementById("outGrid").textContent = pad3(trkG) + "°G";
+
+  drawPolar(s, lon, trkG);
+}
+
+function drawPolar(s, lon, trkG) {
+  const c = document.getElementById("polarCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const cx = c.width / 2, cy = c.height / 2, R = 135;
+
+  // Parallel grid north lines (pointing straight up = 000°G)
+  ctx.strokeStyle = "#BAE6FD";
+  ctx.lineWidth = 1.2;
+  for (let x = cx - 120; x <= cx + 120; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, cy + R + 10); ctx.lineTo(x, cy - R - 10); ctx.stroke();
+  }
+
+  // Concentric parallels
+  ctx.strokeStyle = "#CBD5E1";
+  [45, 90, 135].forEach(r => {
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  });
+
+  // Meridians
+  for (let a = 0; a < 360; a += 30) {
+    const rad = toRad(a);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad)); ctx.stroke();
+  }
+
+  // Datum line (000° at bottom for North, top for South)
+  ctx.strokeStyle = "#0B1E36"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+
+  // Fix position on 80° parallel (r = 75)
+  // North polar: 000° is down (+90° canvas), East goes counter-clockwise (-lon)
+  // South polar: 000° is up (-90° canvas), East goes clockwise (+lon)
+  const fixAngle = s === 1 ? toRad(90 - lon) : toRad(-90 + lon);
+  const fx = cx + 75 * Math.cos(fixAngle);
+  const fy = cy + 75 * Math.sin(fixAngle);
+
+  // Grid North arrow at fix (straight up)
+  ctx.strokeStyle = "#0077B6"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - 48); ctx.stroke();
+  ctx.fillStyle = "#0077B6"; ctx.font = "bold 11px sans-serif";
+  ctx.fillText("GN", fx - 8, fy - 53);
+
+  // True North arrow at fix (toward pole cx, cy)
+  const tnAng = Math.atan2(cy - fy, cx - fx);
+  ctx.strokeStyle = "#0B1E36"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 48 * Math.cos(tnAng), fy + 48 * Math.sin(tnAng)); ctx.stroke();
+  ctx.fillStyle = "#0B1E36";
+  ctx.fillText("TN", fx + 54 * Math.cos(tnAng) - 8, fy + 54 * Math.sin(tnAng) + 4);
+
+  // Track vector in Grid frame
+  const trkRad = toRad(trkG - 90);
+  ctx.strokeStyle = "#D95D39"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + 55 * Math.cos(trkRad), fy + 55 * Math.sin(trkRad)); ctx.stroke();
+
+  ctx.fillStyle = "#9B2265";
+  ctx.beginPath(); ctx.arc(fx, fy, 5, 0, Math.PI * 2); ctx.fill();
+}
+
+function updateDme() {
+  const s = Math.max(0, parseFloat(document.getElementById("dmeS").value) || 0);
+  const h = Math.max(0, parseFloat(document.getElementById("dmeH").value) || 0);
+  const r = s > h ? Math.sqrt(s * s - h * h) : 0;
+  document.getElementById("dmeR").textContent = r.toFixed(2) + " NM";
+  document.getElementById("dmeDiff").textContent = "+" + (s - r).toFixed(2) + " NM";
+}
+
+["hemi","lon","varDeg","trkT"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["dmeS","dmeH"].forEach(id => document.getElementById(id).addEventListener("input", updateDme));
+update();
+updateDme();
+</script>
+</body>
+</html>

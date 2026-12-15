@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Aviation Books — Subject 061 General Navigation Flight Labs</title>
+<style>
+  :root {
+    --bg: #F7F6F2; --card: #FFFFFF; --navy: #0B1E36;
+    --cyan: #0077B6; --orange: #D95D39; --border: #D8D5CC;
+    --text: #1A2433; --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 20px; max-width: 1000px; margin: 0 auto;
+  }
+  header {
+    background: var(--navy); color: #fff; padding: 24px; border-radius: 12px; margin-bottom: 20px;
+    border-bottom: 4px solid var(--orange);
+  }
+  header .tag { font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 24px; margin-top: 6px; }
+  header p { font-size: 14px; color: #CBD5E1; margin-top: 6px; line-height: 1.45; }
+  .section-title {
+    font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--navy);
+    font-weight: 800; margin: 20px 0 10px; border-bottom: 2px solid var(--navy); padding-bottom: 4px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  a.lab {
+    display: block; text-decoration: none; background: var(--card); border: 1px solid var(--border);
+    border-left: 5px solid var(--cyan); border-radius: 10px; padding: 14px 16px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  a.lab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(11,30,54,0.08); border-left-color: var(--orange); }
+  .lab .code { font-size: 11px; font-weight: 700; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.8px; }
+  .lab .title { font-size: 16px; font-weight: 700; color: var(--navy); margin: 4px 0; }
+  .lab .desc { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+  footer { margin-top: 28px; text-align: center; font-size: 12px; color: var(--muted); }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · EASA ATPL(A) Ground Training Series</div>
+  <h1>Subject 061 — General Navigation Interactive Flight Labs</h1>
+  <p>Mobile-ready cockpit simulators synchronized to your <em>General Navigation</em> study manual. Tap any lab below to launch.</p>
+</header>
+
+<div class="section-title">061.01 — Basics of Navigation, Magnetism &amp; Compasses</div>
+<div class="grid">
+  <a class="lab" href="061-01-earth-great-circle.html">
+    <div class="code">Lab 01 · Pages 01–07</div>
+    <div class="title">Great Circle, Rhumb Line &amp; Earth Models</div>
+    <div class="desc">Spherical route plotter, GC vertex, departure &amp; WGS-84 geoid height solver.</div>
+  </a>
+  <a class="lab" href="061-01-direction-lab.html">
+    <div class="code">Lab 02 · Pages 08–15</div>
+    <div class="title">Three Norths, Variation &amp; Bearing Lab</div>
+    <div class="desc">True/Magnetic/Compass conversions, relative bearings &amp; epoch variation updates.</div>
+  </a>
+  <a class="lab" href="061-01-dip-turning-errors.html">
+    <div class="code">Lab 03 · Pages 16–20</div>
+    <div class="title">Magnetic Dip, ANDS &amp; UNOS Compass Lab</div>
+    <div class="desc">Direct-reading compass acceleration/turning errors &amp; magnetic dip resolver.</div>
+  </a>
+</div>
+
+<div class="section-title">061.02 — Charts, Convergency &amp; Polar Grid Navigation</div>
+<div class="grid">
+  <a class="lab" href="061-02-convergency-lab.html">
+    <div class="code">Lab 04 · Pages 21–25</div>
+    <div class="title">Convergency &amp; Conversion Angle Lab</div>
+    <div class="desc">Earth convergency, conversion angle &amp; initial/final great-circle tracks.</div>
+  </a>
+  <a class="lab" href="061-02-chart-projections.html">
+    <div class="code">Lab 05 · Pages 26–32</div>
+    <div class="title">Mercator, Lambert &amp; Polar Chart Slicer</div>
+    <div class="desc">Conformal scale factors, cone constants &amp; Mercator scale transfers.</div>
+  </a>
+  <a class="lab" href="061-02-polar-grid.html">
+    <div class="code">Lab 06 · Pages 33–38</div>
+    <div class="title">Polar Grid Navigation &amp; Grivation Lab</div>
+    <div class="desc">True/Magnetic/Grid track conversions &amp; DME slant-to-horizontal range.</div>
+  </a>
+</div>
+
+<div class="section-title">061.03–061.05 &amp; Flight Computer — Dead Reckoning, IRS/FMS &amp; Solar Time</div>
+<div class="grid">
+  <a class="lab" href="061-03-wind-triangle.html">
+    <div class="code">Lab 07 · Subject 061.03</div>
+    <div class="title">Airspeed, Mach &amp; Wind Triangle Lab</div>
+    <div class="desc">Interactive heading/groundspeed triangle, drift &amp; LSS/Mach calculator.</div>
+  </a>
+  <a class="lab" href="061-03-1in60-rule.html">
+    <div class="code">Lab 08 · Subject 061.03</div>
+    <div class="title">1-in-60 Rule, PET &amp; PSR Lab</div>
+    <div class="desc">Track error + closing angle corrections, Point of Equal Time &amp; Safe Return.</div>
+  </a>
+  <a class="lab" href="061-04-fms-irs-drift.html">
+    <div class="code">Lab 09 · Subject 061.04</div>
+    <div class="title">IRS Schuler Tuning &amp; FMS RNP/ANP Lab</div>
+    <div class="desc">84.4-minute Schuler oscillation, gyro drift &amp; FMS RNP containment checks.</div>
+  </a>
+  <a class="lab" href="061-05-solar-twilight.html">
+    <div class="code">Lab 10 · Subject 061.05</div>
+    <div class="title">Solar Time, LMT/UTC &amp; Twilight Lab</div>
+    <div class="desc">Arc-to-time conversions, solar declination &amp; civil/nautical/astronomical twilight.</div>
+  </a>
+  <a class="lab" href="#crp5">
+    <div class="code">Lab 11 · Flight Computer</div>
+    <div class="title">CRP-5 Circular Slide Rule &amp; Density Lab</div>
+    <div class="desc">60-index speed-time-distance wheel, fuel SG conversions &amp; density altitude.</div>
+  </a>
+</div>
+
+<section id="crp5"><h2 class="section-title">CRP-5 Flight Computer</h2><iframe title="CRP-5 Circular Slide Rule and Density Lab" style="width:100%;height:1050px;border:0" loading="lazy" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+&lt;title&gt;CRP-5 — Circular Flight Computer &amp;amp; Density/Fuel Lab&lt;/title&gt;
+&lt;style&gt;
+  :root {
+    --bg: #F7F6F2; --card: #FFFFFF; --navy: #0B1E36;
+    --cyan: #0077B6; --orange: #D95D39; --magenta: #9B2265;
+    --border: #D8D5CC; --text: #1A2433; --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto;
+  }
+  header { background: var(--navy); color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px; }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type=&quot;range&quot;], input[type=&quot;number&quot;] {
+    width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  }
+  input[type=&quot;range&quot;] { padding: 0; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+  .inline-inputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .inline-inputs { grid-template-columns: 1fr; } }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+  &lt;div class=&quot;tag&quot;&gt;Meridian Aviation Books · CRP-5 Workflow Lab&lt;/div&gt;
+  &lt;h1&gt;CRP-5 Circular Slide Rule, Density Altitude &amp;amp; Fuel Lab&lt;/h1&gt;
+  &lt;p&gt;Master Speed-Time-Distance (60-Index), Density Altitude (PA + 120 × ISA Dev) &amp;amp; Fuel SG Conversions&lt;/p&gt;
+&lt;/header&gt;
+
+&lt;div class=&quot;grid&quot;&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;h2&gt;CRP-5 Logarithmic Scale Alignment&lt;/h2&gt;
+    &lt;canvas id=&quot;crpCanvas&quot; width=&quot;420&quot; height=&quot;330&quot;&gt;&lt;/canvas&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;h2&gt;Speed · Time · Distance (60-Index Rule)&lt;/h2&gt;
+    &lt;div class=&quot;control&quot;&gt;
+      &lt;label&gt;&lt;span&gt;Groundspeed / Fuel Flow (Outer Rate)&lt;/span&gt;&lt;span id=&quot;gsVal&quot; class=&quot;mono&quot;&gt;240 kt (or kg/hr)&lt;/span&gt;&lt;/label&gt;
+      &lt;input type=&quot;range&quot; id=&quot;gsRate&quot; min=&quot;60&quot; max=&quot;600&quot; step=&quot;5&quot; value=&quot;240&quot;&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;control&quot;&gt;
+      &lt;label&gt;&lt;span&gt;Elapsed Time (Inner Ring Minutes)&lt;/span&gt;&lt;span id=&quot;minVal&quot; class=&quot;mono&quot;&gt;35 min&lt;/span&gt;&lt;/label&gt;
+      &lt;input type=&quot;range&quot; id=&quot;elMin&quot; min=&quot;5&quot; max=&quot;180&quot; step=&quot;1&quot; value=&quot;35&quot;&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;readouts&quot;&gt;
+      &lt;div class=&quot;stat orange&quot;&gt;
+        &lt;div class=&quot;lbl&quot;&gt;Distance / Fuel Used&lt;/div&gt;
+        &lt;div class=&quot;val mono&quot; id=&quot;outDist&quot;&gt;140 NM (or kg)&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;stat&quot;&gt;
+        &lt;div class=&quot;lbl&quot;&gt;Nautical Miles per Minute&lt;/div&gt;
+        &lt;div class=&quot;val mono&quot; id=&quot;outNpm&quot;&gt;4.00 NM/min&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;h2 style=&quot;margin-top:16px;&quot;&gt;Fuel Volume ↔ Mass (SG = Mass ÷ Volume)&lt;/h2&gt;
+    &lt;div class=&quot;inline-inputs&quot;&gt;
+      &lt;div&gt;
+        &lt;label style=&quot;font-size:12px;font-weight:600;&quot;&gt;Volume (Litres)&lt;/label&gt;
+        &lt;input type=&quot;number&quot; id=&quot;volL&quot; value=&quot;2500&quot; step=&quot;50&quot;&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label style=&quot;font-size:12px;font-weight:600;&quot;&gt;Specific Gravity (SG)&lt;/label&gt;
+        &lt;input type=&quot;number&quot; id=&quot;fuelSg&quot; value=&quot;0.80&quot; step=&quot;0.01&quot;&gt;
+      &lt;/div&gt;
+      &lt;div&gt;
+        &lt;label style=&quot;font-size:12px;font-weight:600;&quot;&gt;Fuel Mass&lt;/label&gt;
+        &lt;input type=&quot;text&quot; id=&quot;fuelKg&quot; value=&quot;2,000 kg (4,409 lb)&quot; readonly style=&quot;background:#F1F5F9;font-weight:700;&quot;&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;card sub-panel&quot;&gt;
+  &lt;h2&gt;Pressure Altitude &amp;amp; Density Altitude Solver (DA ≈ PA + 120 × ISA Deviation)&lt;/h2&gt;
+  &lt;div class=&quot;inline-inputs&quot;&gt;
+    &lt;div&gt;
+      &lt;label style=&quot;font-size:12px;font-weight:600;&quot;&gt;Field Elevation (ft)&lt;/label&gt;
+      &lt;input type=&quot;number&quot; id=&quot;elevFt&quot; value=&quot;4000&quot; step=&quot;100&quot;&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+      &lt;label style=&quot;font-size:12px;font-weight:600;&quot;&gt;QNH Altimeter Setting (hPa)&lt;/label&gt;
+      &lt;input type=&quot;number&quot; id=&quot;qnhHpa&quot; value=&quot;998&quot; step=&quot;1&quot;&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+      &lt;label style=&quot;font-size:12px;font-weight:600;&quot;&gt;Outside Air Temp (OAT, °C)&lt;/label&gt;
+      &lt;input type=&quot;number&quot; id=&quot;oatC&quot; value=&quot;25&quot; step=&quot;1&quot;&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class=&quot;readouts&quot;&gt;
+    &lt;div class=&quot;stat&quot;&gt;
+      &lt;div class=&quot;lbl&quot;&gt;Pressure Altitude &amp;amp; ISA Temp&lt;/div&gt;
+      &lt;div class=&quot;val mono&quot; id=&quot;outPa&quot;&gt;4,405 ft · ISA +6.2°C&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;stat magenta&quot;&gt;
+      &lt;div class=&quot;lbl&quot;&gt;ISA Deviation &amp;amp; Density Altitude&lt;/div&gt;
+      &lt;div class=&quot;val mono&quot; id=&quot;outDa&quot;&gt;ISA +18.8°C → DA 6,660 ft&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+function updateCrp() {
+  const rate = parseFloat(document.getElementById(&quot;gsRate&quot;).value);
+  const mins = parseFloat(document.getElementById(&quot;elMin&quot;).value);
+  const dist = (rate * mins) / 60;
+  const npm = rate / 60;
+
+  document.getElementById(&quot;gsVal&quot;).textContent = `${rate} kt (or kg/hr)`;
+  document.getElementById(&quot;minVal&quot;).textContent = `${mins} min`;
+  document.getElementById(&quot;outDist&quot;).textContent = `${dist.toFixed(1)} NM (or kg)`;
+  document.getElementById(&quot;outNpm&quot;).textContent = `${npm.toFixed(2)} NM/min`;
+
+  drawWheel(rate, mins, dist);
+}
+
+function drawWheel(rate, mins, dist) {
+  const c = document.getElementById(&quot;crpCanvas&quot;);
+  const ctx = c.getContext(&quot;2d&quot;);
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const cx = c.width / 2, cy = c.height / 2, rOut = 135, rIn = 96;
+  ctx.beginPath(); ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+  ctx.fillStyle = &quot;#FFFFFF&quot;; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = &quot;#0B1E36&quot;; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+  ctx.fillStyle = &quot;#F8FAFC&quot;; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = &quot;#0077B6&quot;; ctx.stroke();
+
+  // Index triangle at top (60 index aligned with rate)
+  ctx.fillStyle = &quot;#D95D39&quot;;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - rIn + 2);
+  ctx.lineTo(cx - 8, cy - rIn + 16);
+  ctx.lineTo(cx + 8, cy - rIn + 16);
+  ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = &quot;#0B1E36&quot;; ctx.font = &quot;bold 12px sans-serif&quot;;
+  ctx.fillText(`OUTER: ${rate}`, cx - 36, cy - rOut - 10);
+  ctx.fillStyle = &quot;#D95D39&quot;;
+  ctx.fillText(`60 INDEX`, cx - 28, cy - rIn + 30);
+
+  // Cursor angle proportional to log10(mins / 60)
+  const ang = -Math.PI / 2 + Math.log10(mins / 60) * Math.PI * 2;
+  const x2 = cx + rOut * Math.cos(ang), y2 = cy + rOut * Math.sin(ang);
+  ctx.strokeStyle = &quot;#9B2265&quot;; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+
+  ctx.fillStyle = &quot;#9B2265&quot;;
+  ctx.fillText(`TIME: ${mins}m → ANS: ${dist.toFixed(1)}`, cx - 72, cy + 8);
+}
+
+function updateFuel() {
+  const vol = Math.max(0, parseFloat(document.getElementById(&quot;volL&quot;).value) || 0);
+  const sg = Math.max(0.5, parseFloat(document.getElementById(&quot;fuelSg&quot;).value) || 0.80);
+  const kg = vol * sg;
+  const lb = kg * 2.20462;
+  document.getElementById(&quot;fuelKg&quot;).value = `${Math.round(kg).toLocaleString()} kg (${Math.round(lb).toLocaleString()} lb)`;
+}
+
+function updateDa() {
+  const elev = parseFloat(document.getElementById(&quot;elevFt&quot;).value) || 0;
+  const qnh = parseFloat(document.getElementById(&quot;qnhHpa&quot;).value) || 1013;
+  const oat = parseFloat(document.getElementById(&quot;oatC&quot;).value) || 15;
+
+  const pa = elev + (1013 - qnh) * 27;
+  const isaTemp = 15 - (1.98 * (pa / 1000));
+  const isaDev = oat - isaTemp;
+  const da = pa + 120 * isaDev;
+
+  document.getElementById(&quot;outPa&quot;).textContent = `${Math.round(pa).toLocaleString()} ft · ISA ${isaTemp &gt;= 0 ? &quot;+&quot; : &quot;&quot;}${isaTemp.toFixed(1)}°C`;
+  document.getElementById(&quot;outDa&quot;).textContent = `ISA ${isaDev &gt;= 0 ? &quot;+&quot; : &quot;&quot;}${isaDev.toFixed(1)}°C → DA ${Math.round(da).toLocaleString()} ft`;
+}
+
+[&quot;gsRate&quot;,&quot;elMin&quot;].forEach(id =&gt; document.getElementById(id).addEventListener(&quot;input&quot;, updateCrp));
+[&quot;volL&quot;,&quot;fuelSg&quot;].forEach(id =&gt; document.getElementById(id).addEventListener(&quot;input&quot;, updateFuel));
+[&quot;elevFt&quot;,&quot;qnhHpa&quot;,&quot;oatC&quot;].forEach(id =&gt; document.getElementById(id).addEventListener(&quot;input&quot;, updateDa));
+updateCrp();
+updateFuel();
+updateDa();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe></section>
+<footer>Meridian Aviation Books · Subject 061 General Navigation Companion Web App</footer>
+</body>
+</html>

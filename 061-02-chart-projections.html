@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.02 — Mercator, Lambert &amp; Polar Chart Slicer</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --navy: #0B1E36;
+    --cyan: #0077B6;
+    --orange: #D95D39;
+    --magenta: #9B2265;
+    --border: #D8D5CC;
+    --text: #1A2433;
+    --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  select, input[type="range"], input[type="number"] {
+    width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.02</div>
+  <h1>Mercator, Lambert &amp; Polar Chart Slicer</h1>
+  <p>Compare conformal chart families, local scale factors (k), Mercator scale transfer &amp; Lambert cone constant (Pages 26–32)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Graticule &amp; Scale Behaviour</h2>
+    <canvas id="projCanvas" width="420" height="350"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Projection Parameters</h2>
+    <div class="control">
+      <label><span>Chart Family</span></label>
+      <select id="projType">
+        <option value="mercator">Direct Mercator (Cylinder at Equator)</option>
+        <option value="lambert">Lambert Conformal Conic (Secant Cone)</option>
+        <option value="polar">Polar Stereographic (Tangent at Pole)</option>
+      </select>
+    </div>
+    <div class="control">
+      <label><span>Target Latitude (|φ|)</span><span id="latVal" class="mono">60°</span></label>
+      <input type="range" id="lat" min="0" max="85" value="60">
+    </div>
+    <div class="control">
+      <label><span>Lambert Standard Parallels (φ₁ / φ₂)</span><span id="stdVal" class="mono">35° / 55°</span></label>
+      <input type="range" id="stdMid" min="25" max="65" value="45">
+    </div>
+    <div class="control">
+      <label><span>Nominal Scale Denominator (1 : N₀)</span><span id="nomVal" class="mono">1 : 1,000,000</span></label>
+      <input type="number" id="nomDenom" value="1000000" step="100000">
+    </div>
+
+    <div class="readouts">
+      <div class="stat orange">
+        <div class="lbl">Linear Scale Factor (k)</div>
+        <div class="val mono" id="outK">2.0000</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Local Scale (1 : N)</div>
+        <div class="val mono" id="outLocal">1 : 500,000</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">Cone Constant (n)</div>
+        <div class="val mono" id="outN">0.0000 (Cylinder)</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Area Scale Factor (k²)</div>
+        <div class="val mono" id="outArea">4.0000</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>Page 28 Check: Direct Mercator Scale Transfer (N₂ = N₁ ÷ cos φ₁ × cos φ₂)</h2>
+  <div class="grid">
+    <div>
+      <label style="font-size:12px;font-weight:600;">Known Scale Denominator N₁ at Latitude φ₁ (°)</label>
+      <div style="display:flex;gap:8px;">
+        <input type="number" id="mN1" value="800000">
+        <input type="number" id="mPhi1" value="30" min="0" max="85">
+      </div>
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Target Latitude φ₂ (°)</label>
+      <input type="number" id="mPhi2" value="60" min="0" max="85">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat">
+      <div class="lbl">Equatorial Denominator (Nₑ)</div>
+      <div class="val mono" id="mNe">1 : 923,760</div>
+    </div>
+    <div class="stat orange">
+      <div class="lbl">Transferred Local Scale at φ₂</div>
+      <div class="val mono" id="mN2">1 : 461,880</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+
+function update() {
+  const type = document.getElementById("projType").value;
+  const lat = parseFloat(document.getElementById("lat").value);
+  const stdMid = parseFloat(document.getElementById("stdMid").value);
+  const n0 = Math.max(10000, parseFloat(document.getElementById("nomDenom").value) || 1000000);
+
+  const p1 = stdMid - 10, p2 = stdMid + 10;
+  document.getElementById("latVal").textContent = lat + "°";
+  document.getElementById("stdVal").textContent = `${p1}° / ${p2}°`;
+  document.getElementById("nomVal").textContent = "1 : " + Math.round(n0).toLocaleString();
+
+  let k = 1, n = 0, nLabel = "0.0000 (Cylinder)";
+
+  if (type === "mercator") {
+    const safeLat = Math.min(85, lat);
+    k = 1 / Math.cos(toRad(safeLat));
+    n = 0;
+    nLabel = "0.0000 (Cylinder)";
+  } else if (type === "lambert") {
+    const r1 = toRad(p1), r2 = toRad(p2), r = toRad(Math.min(85, lat));
+    n = Math.log(Math.cos(r1) / Math.cos(r2)) / Math.log(Math.tan(Math.PI/4 + r2/2) / Math.tan(Math.PI/4 + r1/2));
+    const F = (Math.cos(r1) * Math.pow(Math.tan(Math.PI/4 + r1/2), n)) / n;
+    k = (n * F) / (Math.cos(r) * Math.pow(Math.tan(Math.PI/4 + r/2), n));
+    nLabel = `${n.toFixed(4)} (φ₀ ≈ ${toDeg(Math.asin(n)).toFixed(1)}°)`;
+  } else {
+    const r = toRad(lat);
+    k = 2 / (1 + Math.sin(r));
+    n = 1;
+    nLabel = "1.0000 (Flat Plane)";
+  }
+
+  const localDenom = n0 / k;
+  document.getElementById("outK").textContent = k.toFixed(4);
+  document.getElementById("outLocal").textContent = "1 : " + Math.round(localDenom).toLocaleString();
+  document.getElementById("outN").textContent = nLabel;
+  document.getElementById("outArea").textContent = (k * k).toFixed(4);
+
+  drawGrid(type, lat, p1, p2);
+}
+
+function drawGrid(type, lat, p1, p2) {
+  const c = document.getElementById("projCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const w = c.width, h = c.height;
+  ctx.strokeStyle = "#CBD5E1";
+  ctx.lineWidth = 1.2;
+
+  if (type === "mercator") {
+    // Parallel vertical meridians, expanding parallels
+    for (let i = 0; i <= 6; i++) {
+      const x = 60 + i * 50;
+      ctx.beginPath(); ctx.moveTo(x, 35); ctx.lineTo(x, h - 35); ctx.stroke();
+    }
+    const ys = [310, 275, 232, 178, 110, 40];
+    ys.forEach((y, idx) => {
+      ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(360, y); ctx.stroke();
+      ctx.fillStyle = "#64748B"; ctx.font = "10px sans-serif";
+      ctx.fillText((idx * 15) + "°", 34, y + 3);
+    });
+    // Highlight selected latitude
+    const selY = 310 - (Math.min(80, lat) / 80) * 260;
+    ctx.strokeStyle = "#D95D39"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(60, selY); ctx.lineTo(360, selY); ctx.stroke();
+  } else if (type === "lambert") {
+    const cx = w / 2, cy = 20;
+    for (let a = -36; a <= 36; a += 12) {
+      const rad = toRad(a + 90);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 300 * Math.cos(rad), cy + 300 * Math.sin(rad)); ctx.stroke();
+    }
+    [110, 160, 210, 260].forEach(r => {
+      ctx.beginPath(); ctx.arc(cx, cy, r, toRad(54), toRad(126)); ctx.stroke();
+    });
+    // Standard parallels highlight
+    [150, 220].forEach(r => {
+      ctx.strokeStyle = "#0077B6"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r, toRad(54), toRad(126)); ctx.stroke();
+    });
+  } else {
+    const cx = w / 2, cy = h / 2;
+    for (let a = 0; a < 360; a += 30) {
+      const rad = toRad(a);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 145 * Math.cos(rad), cy + 145 * Math.sin(rad)); ctx.stroke();
+    }
+    [45, 90, 135].forEach(r => {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.fillStyle = "#0B1E36"; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+function updateMerc() {
+  const n1 = parseFloat(document.getElementById("mN1").value) || 800000;
+  const p1 = Math.min(85, Math.max(0, parseFloat(document.getElementById("mPhi1").value) || 0));
+  const p2 = Math.min(85, Math.max(0, parseFloat(document.getElementById("mPhi2").value) || 0));
+  const ne = n1 / Math.cos(toRad(p1));
+  const n2 = ne * Math.cos(toRad(p2));
+  document.getElementById("mNe").textContent = "1 : " + Math.round(ne).toLocaleString();
+  document.getElementById("mN2").textContent = "1 : " + Math.round(n2).toLocaleString();
+}
+
+["projType","lat","stdMid","nomDenom"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["mN1","mPhi1","mPhi2"].forEach(id => document.getElementById(id).addEventListener("input", updateMerc));
+update();
+updateMerc();
+</script>
+</body>
+</html>

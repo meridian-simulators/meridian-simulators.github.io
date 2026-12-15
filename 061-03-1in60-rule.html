@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.03 — 1-in-60 Rule, PET &amp; PSR Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2; --card: #FFFFFF; --navy: #0B1E36;
+    --cyan: #0077B6; --orange: #D95D39; --magenta: #9B2265;
+    --border: #D8D5CC; --text: #1A2433; --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); padding: 16px; max-width: 960px; margin: 0 auto;
+  }
+  header { background: var(--navy); color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 16px; }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+  .inline-inputs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .inline-inputs { grid-template-columns: 1fr 1fr; } }
+  .inline-inputs input { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.03</div>
+  <h1>1-in-60 Rule, PET &amp; PSR Lab</h1>
+  <p>Off-track heading correction (TE + CA), Point of Equal Time (PET) &amp; Point of Safe Return (PSR)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Off-Track Geometry (1-in-60)</h2>
+    <canvas id="navCanvas" width="420" height="320"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Track Error &amp; Closing Angle</h2>
+    <div class="control">
+      <label><span>Total Leg Distance (A → B)</span><span id="totVal" class="mono">240 NM</span></label>
+      <input type="range" id="totDist" min="60" max="600" step="10" value="240">
+    </div>
+    <div class="control">
+      <label><span>Distance Gone (d₁)</span><span id="goneVal" class="mono">80 NM</span></label>
+      <input type="range" id="distGone" min="15" max="450" step="5" value="80">
+    </div>
+    <div class="control">
+      <label><span>Off-Track Error (−Left / +Right)</span><span id="errVal" class="mono">6 NM Right</span></label>
+      <input type="range" id="offErr" min="-25" max="25" step="1" value="6">
+    </div>
+
+    <div class="readouts">
+      <div class="stat">
+        <div class="lbl">Track Error Angle (TE)</div>
+        <div class="val mono" id="outTe">4.5° Right</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Closing Angle (CA)</div>
+        <div class="val mono" id="outCa">2.3°</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">Total Correction to B</div>
+        <div class="val mono" id="outCorr">−6.8° (Turn Left 7°)</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Distance Remaining (d₂)</div>
+        <div class="val mono" id="outRem">160 NM</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>Point of Equal Time (PET) &amp; Point of Safe Return (PSR)</h2>
+  <div class="inline-inputs">
+    <div>
+      <label style="font-size:12px;font-weight:600;">Sector Distance D (NM)</label>
+      <input type="number" id="secD" value="1200" step="50">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Groundspeed Out O (kt)</label>
+      <input type="number" id="gsO" value="480" step="10">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Groundspeed Home H (kt)</label>
+      <input type="number" id="gsH" value="400" step="10">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Safe Endurance E (hr)</label>
+      <input type="number" id="endE" value="4.0" step="0.1">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat">
+      <div class="lbl">PET Distance &amp; Time from Start</div>
+      <div class="val mono" id="outPet">545 NM · 1 hr 08 min</div>
+    </div>
+    <div class="stat orange">
+      <div class="lbl">PSR Distance &amp; Time from Start</div>
+      <div class="val mono" id="outPsr">873 NM · 1 hr 49 min</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fmtHr(h) {
+  const mins = Math.round(h * 60);
+  return `${Math.floor(mins / 60)} hr ${String(mins % 60).padStart(2, "0")} min`;
+}
+
+function update() {
+  const tot = parseFloat(document.getElementById("totDist").value);
+  let gone = parseFloat(document.getElementById("distGone").value);
+  if (gone >= tot - 10) {
+    gone = tot - 10;
+    document.getElementById("distGone").value = gone;
+  }
+  const err = parseFloat(document.getElementById("offErr").value);
+  const rem = tot - gone;
+
+  const te = (Math.abs(err) * 60) / gone;
+  const ca = (Math.abs(err) * 60) / rem;
+  const totalCorr = te + ca;
+
+  document.getElementById("totVal").textContent = tot + " NM";
+  document.getElementById("goneVal").textContent = gone + " NM";
+  document.getElementById("errVal").textContent = err === 0 ? "On Track" : `${Math.abs(err)} NM ${err > 0 ? "Right" : "Left"}`;
+
+  document.getElementById("outTe").textContent = err === 0 ? "0.0°" : `${te.toFixed(1)}° ${err > 0 ? "Right" : "Left"}`;
+  document.getElementById("outCa").textContent = `${ca.toFixed(1)}°`;
+  document.getElementById("outCorr").textContent = err === 0 ? "0° (Maintain)" : `${err > 0 ? "−" : "+"}${totalCorr.toFixed(1)}° (Turn ${err > 0 ? "Left" : "Right"} ${Math.round(totalCorr)}°)`;
+  document.getElementById("outRem").textContent = rem + " NM";
+
+  draw1in60(tot, gone, err);
+}
+
+function draw1in60(tot, gone, err) {
+  const c = document.getElementById("navCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const xA = 45, xB = c.width - 45, yBase = c.height / 2;
+  const frac = gone / tot;
+  const xFix = xA + frac * (xB - xA);
+  const yFix = yBase + err * 3.8;
+
+  // Planned track
+  ctx.strokeStyle = "#0B1E36"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(xA, yBase); ctx.lineTo(xB, yBase); ctx.stroke();
+
+  // Track made good (A to Fix)
+  ctx.strokeStyle = "#D95D39"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(xA, yBase); ctx.lineTo(xFix, yFix); ctx.stroke();
+
+  // Closing track (Fix to B)
+  ctx.strokeStyle = "#0077B6"; ctx.lineWidth = 2.5; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(xFix, yFix); ctx.lineTo(xB, yBase); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Perpendicular error
+  ctx.strokeStyle = "#9B2265"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xFix, yBase); ctx.lineTo(xFix, yFix); ctx.stroke();
+
+  // Points
+  [[xA, yBase, "A"], [xB, yBase, "B"], [xFix, yFix, "FIX"]].forEach(([px, py, lbl]) => {
+    ctx.fillStyle = "#0B1E36";
+    ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(lbl, px - 8, py - 10);
+  });
+}
+
+function updatePetPsr() {
+  const D = Math.max(10, parseFloat(document.getElementById("secD").value) || 1200);
+  const O = Math.max(50, parseFloat(document.getElementById("gsO").value) || 480);
+  const H = Math.max(50, parseFloat(document.getElementById("gsH").value) || 400);
+  const E = Math.max(0.5, parseFloat(document.getElementById("endE").value) || 4.0);
+
+  const dPet = (D * H) / (O + H);
+  const tPet = dPet / O;
+  const dPsr = (E * O * H) / (O + H);
+  const tPsr = dPsr / O;
+
+  document.getElementById("outPet").textContent = `${Math.round(dPet).toLocaleString()} NM · ${fmtHr(tPet)}`;
+  document.getElementById("outPsr").textContent = `${Math.round(dPsr).toLocaleString()} NM · ${fmtHr(tPsr)}`;
+}
+
+["totDist","distGone","offErr"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["secD","gsO","gsH","endE"].forEach(id => document.getElementById(id).addEventListener("input", updatePetPsr));
+update();
+updatePetPsr();
+</script>
+</body>
+</html>

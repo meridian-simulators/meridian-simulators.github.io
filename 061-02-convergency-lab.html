@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.02 — Convergency &amp; Conversion Angle Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --navy: #0B1E36;
+    --cyan: #0077B6;
+    --orange: #D95D39;
+    --magenta: #9B2265;
+    --border: #D8D5CC;
+    --text: #1A2433;
+    --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat.magenta { border-left-color: var(--magenta); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.02</div>
+  <h1>Convergency &amp; Conversion Angle Lab</h1>
+  <p>Explore Earth convergency (C = Δλ · sin φm), conversion angle (a = C/2) &amp; reciprocal great-circle tracks (Pages 21–25)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Meridian Convergence &amp; Tangent Geometry</h2>
+    <canvas id="convCanvas" width="420" height="350"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Leg Geometry &amp; Track Conversions</h2>
+    <div class="control">
+      <label><span>Mean Latitude (φm, −S / +N)</span><span id="latVal" class="mono">30°N (+30°)</span></label>
+      <input type="range" id="meanLat" min="-75" max="75" value="30">
+    </div>
+    <div class="control">
+      <label><span>Longitude Change (Δλ, −W / +E)</span><span id="dlonVal" class="mono">16° East (+16°)</span></label>
+      <input type="range" id="dLon" min="-60" max="60" value="16">
+    </div>
+    <div class="control">
+      <label><span>Rhumb Track (R, °T)</span><span id="rlVal" class="mono">090°T</span></label>
+      <input type="range" id="rlTrk" min="0" max="359" value="90">
+    </div>
+
+    <div class="readouts">
+      <div class="stat orange">
+        <div class="lbl">Signed Earth Convergency (C)</div>
+        <div class="val mono" id="outC">+8.00°</div>
+      </div>
+      <div class="stat magenta">
+        <div class="lbl">Conversion Angle (a = C ÷ 2)</div>
+        <div class="val mono" id="outA">+4.00°</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Initial GC Track (T = R − a)</div>
+        <div class="val mono" id="outInit">086.0°T</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Final GC Track (R + a)</div>
+        <div class="val mono" id="outFinal">094.0°T</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Return GC Initial (Far End)</div>
+        <div class="val mono" id="outRev">274.0°T</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Track Sense Along Arc</div>
+        <div class="val" style="font-size:13px;" id="outSense">Track increases eastbound</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toRad = d => d * Math.PI / 180;
+const norm360 = d => ((d % 360) + 360) % 360;
+const pad3 = d => (d < 10 ? "00" : d < 100 ? "0" : "") + d.toFixed(1);
+
+function update() {
+  const phi = parseFloat(document.getElementById("meanLat").value);
+  const dl = parseFloat(document.getElementById("dLon").value);
+  const rl = parseFloat(document.getElementById("rlTrk").value);
+
+  const C = dl * Math.sin(toRad(phi));
+  const a = C / 2;
+  const initGC = norm360(rl - a);
+  const finalGC = norm360(rl + a);
+  const revGC = norm360(finalGC + 180);
+
+  document.getElementById("latVal").textContent = phi === 0 ? "0° (Equator)" : `${Math.abs(phi)}°${phi > 0 ? "N" : "S"} (${phi > 0 ? "+" : ""}${phi}°)`;
+  document.getElementById("dlonVal").textContent = dl === 0 ? "0°" : `${Math.abs(dl)}° ${dl > 0 ? "East" : "West"} (${dl > 0 ? "+" : ""}${dl}°)`;
+  document.getElementById("rlVal").textContent = String(Math.round(rl)).padStart(3, "0") + "°T";
+
+  document.getElementById("outC").textContent = (C >= 0 ? "+" : "") + C.toFixed(2) + "°";
+  document.getElementById("outA").textContent = (a >= 0 ? "+" : "") + a.toFixed(2) + "°";
+  document.getElementById("outInit").textContent = pad3(initGC) + "°T";
+  document.getElementById("outFinal").textContent = pad3(finalGC) + "°T";
+  document.getElementById("outRev").textContent = pad3(revGC) + "°T";
+
+  if (Math.abs(C) < 0.05) document.getElementById("outSense").textContent = "Zero convergency (Equatorial or N/S)";
+  else document.getElementById("outSense").textContent = C > 0 ? "GC true track INCREASES" : "GC true track DECREASES";
+
+  drawDiagram(phi, dl, a);
+}
+
+function drawDiagram(phi, dl, a) {
+  const c = document.getElementById("convCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const w = c.width, h = c.height;
+  const tilt = Math.max(-0.28, Math.min(0.28, (phi / 75) * 0.25));
+  const x1 = 75, x2 = w - 75, yMid = h / 2 + 10;
+
+  // Converging meridians
+  ctx.strokeStyle = "#94A3B8";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x1 - tilt * 120, yMid - 120);
+  ctx.lineTo(x1 + tilt * 120, yMid + 120);
+  ctx.moveTo(x2 + tilt * 120, yMid - 120);
+  ctx.lineTo(x2 - tilt * 120, yMid + 120);
+  ctx.stroke();
+
+  ctx.fillStyle = "#475569";
+  ctx.font = "bold 11px sans-serif";
+  ctx.fillText("MERIDIAN A", x1 - 35, yMid - 126);
+  ctx.fillText("MERIDIAN B", x2 - 35, yMid - 126);
+
+  const leftX = dl >= 0 ? x1 : x2;
+  const rightX = dl >= 0 ? x2 : x1;
+
+  // Rhumb line (straight)
+  ctx.strokeStyle = "#0077B6";
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(leftX, yMid);
+  ctx.lineTo(rightX, yMid);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Great circle curve (bows poleward)
+  const bow = -(phi / 75) * 85;
+  ctx.strokeStyle = "#D95D39";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(leftX, yMid);
+  ctx.quadraticCurveTo((leftX + rightX) / 2, yMid + bow, rightX, yMid);
+  ctx.stroke();
+
+  // Endpoints
+  [leftX, rightX].forEach((px, idx) => {
+    ctx.fillStyle = "#0B1E36";
+    ctx.beginPath(); ctx.arc(px, yMid, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillText(idx === 0 ? "DEP" : "ARR", px - 12, yMid + 18);
+  });
+
+  ctx.fillStyle = "#0077B6";
+  ctx.fillText("RHUMB LINE (Constant Track)", w / 2 - 78, yMid + (bow <= 0 ? 22 : -14));
+  ctx.fillStyle = "#D95D39";
+  ctx.fillText("GREAT CIRCLE (Bows Poleward)", w / 2 - 84, yMid + (bow <= 0 ? bow * 0.58 - 6 : bow * 0.58 + 14));
+}
+
+["meanLat","dLon","rlTrk"].forEach(id => document.getElementById(id).addEventListener("input", update));
+update();
+</script>
+</body>
+</html>

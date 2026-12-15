@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>061.01 — Magnetic Dip, ANDS &amp; UNOS Compass Error Lab</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --card: #FFFFFF;
+    --navy: #0B1E36;
+    --cyan: #0077B6;
+    --orange: #D95D39;
+    --magenta: #9B2265;
+    --border: #D8D5CC;
+    --text: #1A2433;
+    --muted: #5A6577;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  header .tag { font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: #7CC6FE; font-weight: 700; }
+  header h1 { font-size: 20px; margin-top: 4px; }
+  header p { font-size: 13px; color: #CBD5E1; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+  .card h2 {
+    font-size: 14px; text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--navy); border-bottom: 2px solid var(--navy); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  canvas { width: 100%; height: auto; background: #FDFCF9; border: 1px solid var(--border); border-radius: 8px; display: block; }
+  .control { margin-bottom: 11px; }
+  .control label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  select, input[type="range"], input[type="number"] {
+    width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px;
+  }
+  input[type="range"] { padding: 0; accent-color: var(--cyan); }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .stat { background: var(--bg); border-left: 4px solid var(--cyan); padding: 10px; border-radius: 6px; }
+  .stat.orange { border-left-color: var(--orange); }
+  .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+  .stat .val { font-size: 16px; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .sub-panel { margin-top: 16px; }
+</style>
+<style>@media(max-width:450px){main{min-width:0}canvas,svg,img,iframe{max-width:100%}input,select,textarea{min-width:0;max-width:100%} .grid,.readouts,.inline-inputs{min-width:0} .grid{grid-template-columns:minmax(0,1fr)!important} .card,.stat{min-width:0;overflow-wrap:anywhere}}</style></head>
+<body>
+<header>
+  <div class="tag">Meridian Aviation Books · Subject 061.01</div>
+  <h1>Magnetic Dip, ANDS &amp; UNOS Compass Error Lab</h1>
+  <p>Simulate Earth's magnetic field components, acceleration errors (ANDS) and turning errors (UNOS) (Pages 16–20)</p>
+</header>
+
+<div class="grid">
+  <div class="card">
+    <h2>Direct-Reading Compass Indication</h2>
+    <canvas id="compCanvas" width="420" height="350"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>Manoeuvre &amp; Magnetic Hemisphere</h2>
+    <div class="control">
+      <label><span>Magnetic Hemisphere (Dip Sign)</span></label>
+      <select id="hemi">
+        <option value="1">Northern Magnetic Hemisphere (+ Dip Down)</option>
+        <option value="-1">Southern Magnetic Hemisphere (− Dip Up)</option>
+      </select>
+    </div>
+    <div class="control">
+      <label><span>Aircraft Manoeuvre</span></label>
+      <select id="manoeuvre">
+        <option value="accel">Accelerating (ANDS)</option>
+        <option value="decel">Decelerating (ANDS)</option>
+        <option value="turnR">Turning Right / Clockwise (UNOS)</option>
+        <option value="turnL">Turning Left / Counter-Clockwise (UNOS)</option>
+      </select>
+    </div>
+    <div class="control">
+      <label><span>Actual Magnetic Heading</span><span id="actHdgVal" class="mono">090°M</span></label>
+      <input type="range" id="actHdg" min="0" max="359" value="90">
+    </div>
+    <div class="control">
+      <label><span>Dip Magnitude (|I|)</span><span id="dipMagVal" class="mono">55°</span></label>
+      <input type="range" id="dipMag" min="0" max="80" value="55">
+    </div>
+
+    <div class="readouts">
+      <div class="stat">
+        <div class="lbl">Actual Heading</div>
+        <div class="val mono" id="outAct">090°M</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Transient Compass Read</div>
+        <div class="val mono" id="outInd">080°C</div>
+      </div>
+      <div class="stat">
+        <div class="lbl">Signed Error (e = C − M)</div>
+        <div class="val mono" id="outErr">−10°</div>
+      </div>
+      <div class="stat orange">
+        <div class="lbl">Exam Rule Verdict</div>
+        <div class="val" style="font-size:13px;" id="outRule">Apparent swing North (ANDS)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card sub-panel">
+  <h2>Page 16 Check: Resolve Earth's Magnetic Field (I = atan(Z ÷ H))</h2>
+  <div class="grid">
+    <div>
+      <label style="font-size:12px;font-weight:600;">Horizontal Component H (μT, positive)</label>
+      <input type="number" id="fldH" value="24">
+    </div>
+    <div>
+      <label style="font-size:12px;font-weight:600;">Vertical Component Z (μT, +Down / −Up)</label>
+      <input type="number" id="fldZ" value="32">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="stat">
+      <div class="lbl">Magnetic Dip / Inclination (I)</div>
+      <div class="val mono" id="dipRes">+53.1° (Down)</div>
+    </div>
+    <div class="stat orange">
+      <div class="lbl">Total Field Intensity (F)</div>
+      <div class="val mono" id="totRes">40.0 μT</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const toRad = d => d * Math.PI / 180;
+const norm360 = d => ((Math.round(d) % 360) + 360) % 360;
+const pad3 = d => String(norm360(d)).padStart(3, "0");
+
+function update() {
+  const hemi = parseInt(document.getElementById("hemi").value, 10);
+  const man = document.getElementById("manoeuvre").value;
+  const hdg = parseInt(document.getElementById("actHdg").value, 10);
+  const dip = parseInt(document.getElementById("dipMag").value, 10);
+
+  document.getElementById("actHdgVal").textContent = pad3(hdg) + "°M";
+  document.getElementById("dipMagVal").textContent = dip + "°";
+
+  const rad = toRad(hdg);
+  const scale = (dip / 60) * 14;
+  let err = 0;
+  let rule = "";
+
+  if (man === "accel" || man === "decel") {
+    // Maximum on E (090) and W (270) -> sin(hdg)
+    // North hemi (+1) + Accel: East (sin>0) swings toward North (000, negative error); West (sin<0) swings toward North (360, positive error)
+    const dir = man === "accel" ? 1 : -1;
+    err = -hemi * dir * Math.sin(rad) * scale;
+    if (Math.abs(Math.sin(rad)) < 0.15) rule = "Minimal ANDS error near N/S";
+    else {
+      const towardNorth = (hemi * dir > 0);
+      rule = towardNorth ? "Apparent swing NORTH" : "Apparent swing SOUTH";
+    }
+  } else {
+    // Turning error: maximum near N (000) and S (180) -> cos(hdg)
+    // North hemi (+1): lags near North (cos>0), leads near South (cos<0)
+    const turnDir = man === "turnR" ? 1 : -1; // +1 clockwise, -1 ccw
+    const lagFactor = hemi * Math.cos(rad); // >0 lag, <0 lead in N hemi
+    err = -turnDir * lagFactor * scale;
+    if (Math.abs(Math.cos(rad)) < 0.15) rule = "Minimal dip turning error near E/W";
+    else rule = lagFactor > 0 ? "Compass LAGS (Undershoot)" : "Compass LEADS (Overshoot)";
+  }
+
+  const errRounded = Math.round(err);
+  const ind = norm360(hdg + errRounded);
+
+  document.getElementById("outAct").textContent = pad3(hdg) + "°M";
+  document.getElementById("outInd").textContent = pad3(ind) + "°C";
+  document.getElementById("outErr").textContent = (errRounded >= 0 ? "+" : "") + errRounded + "°";
+  document.getElementById("outRule").textContent = rule;
+
+  drawDial(hdg, ind);
+}
+
+function drawDial(act, ind) {
+  const c = document.getElementById("compCanvas");
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+
+  const cx = c.width / 2, cy = c.height / 2 + 6, R = 132;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.fillStyle = "#FFFFFF"; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = "#0B1E36"; ctx.stroke();
+
+  for (let a = 0; a < 360; a += 15) {
+    const rad = (a - 90) * Math.PI / 180;
+    const r1 = a % 30 === 0 ? R - 12 : R - 6;
+    ctx.beginPath();
+    ctx.moveTo(cx + r1 * Math.cos(rad), cy + r1 * Math.sin(rad));
+    ctx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad));
+    ctx.strokeStyle = "#64748B"; ctx.stroke();
+  }
+
+  function pointer(deg, color, label, dashed) {
+    const rad = (deg - 90) * Math.PI / 180;
+    const x2 = cx + (R - 18) * Math.cos(rad), y2 = cy + (R - 18) * Math.sin(rad);
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
+    if (dashed) ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(x2, y2, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "bold 11px sans-serif";
+    ctx.fillText(label, cx + (R + 12) * Math.cos(rad) - 18, cy + (R + 12) * Math.sin(rad) + 4);
+    ctx.restore();
+  }
+
+  pointer(act, "#0077B6", "ACT " + pad3(act) + "°", true);
+  pointer(ind, "#D95D39", "CMP " + pad3(ind) + "°", false);
+}
+
+function updateField() {
+  const H = Math.max(0.1, parseFloat(document.getElementById("fldH").value) || 24);
+  const Z = parseFloat(document.getElementById("fldZ").value) || 0;
+  const I = Math.atan2(Z, H) * 180 / Math.PI;
+  const F = Math.hypot(H, Z);
+  document.getElementById("dipRes").textContent = `${I >= 0 ? "+" : ""}${I.toFixed(1)}° (${I >= 0 ? "Down" : "Up"})`;
+  document.getElementById("totRes").textContent = `${F.toFixed(1)} μT`;
+}
+
+["hemi","manoeuvre","actHdg","dipMag"].forEach(id => document.getElementById(id).addEventListener("input", update));
+["fldH","fldZ"].forEach(id => document.getElementById(id).addEventListener("input", updateField));
+update();
+updateField();
+</script>
+</body>
+</html>
