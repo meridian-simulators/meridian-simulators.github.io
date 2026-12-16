@@ -96,7 +96,7 @@
 </div>
 
 <div class="card sub-panel">
-  <h2>TAS, Local Speed of Sound (LSS) &amp; Mach Converter (LSS = 38.94 × √T_K)</h2>
+  <h2>TAS, Local Speed of Sound (LSS) &amp; Mach Converter (LSS = √(γRT), converted to knots)</h2>
   <div class="inline-inputs">
     <div>
       <label style="font-size:12px;font-weight:600;">Calibrated Airspeed (CAS, kt)</label>
@@ -114,11 +114,11 @@
   <div class="readouts">
     <div class="stat">
       <div class="lbl">Approx. TAS &amp; Local Speed of Sound</div>
-      <div class="val mono" id="outTasLss">456 kt TAS · LSS 588 kt</div>
+      <div class="val mono" id="outTasLss">437 kt TAS · LSS 589 kt</div>
     </div>
     <div class="stat orange">
       <div class="lbl">Mach Number (M = TAS ÷ LSS)</div>
-      <div class="val mono" id="outMach">M 0.78</div>
+      <div class="val mono" id="outMach">M 0.74</div>
     </div>
   </div>
 </div>
@@ -140,27 +140,29 @@ function update() {
   document.getElementById("wdirVal").textContent = pad3(wdir) + "°T";
   document.getElementById("wspdVal").textContent = wspd + " kt";
 
-  // Wind vector (direction TO)
-  const wTo = toRad(wdir + 180);
-  const trkRad = toRad(trk);
-  // Angle of wind-from relative to desired track
-  const relWind = toRad(wdir - trk);
-  const xw = wspd * Math.sin(relWind); // + from right, - from left
-  const hw = wspd * Math.cos(relWind); // + headwind, - tailwind
-
-  const sinWca = Math.max(-0.98, Math.min(0.98, xw / tas));
-  const wcaDeg = toDeg(Math.asin(sinWca));
-  const hdg = norm360(trk + wcaDeg);
-  const gs = Math.max(0, tas * Math.cos(toRad(wcaDeg)) - hw);
-  const driftDeg = -wcaDeg;
-
-  document.getElementById("outHdg").textContent = pad3(hdg) + "°T";
-  document.getElementById("outGs").textContent = Math.round(gs) + " kt";
-  document.getElementById("outWca").textContent = `${wcaDeg >= 0 ? "+" : ""}${wcaDeg.toFixed(1)}° WCA / ${Math.abs(driftDeg).toFixed(1)}°${driftDeg >= 0 ? "R" : "L"} Drift`;
-  const hwLbl = hw >= 0 ? `${Math.round(hw)} kt HW` : `${Math.round(Math.abs(hw))} kt TW`;
-  const xwLbl = `${Math.round(Math.abs(xw))} kt ${xw >= 0 ? "R" : "L"}`;
-  document.getElementById("outComp").textContent = `${hwLbl} · ${xwLbl}`;
-
+  const rel = toRad(wdir - trk);
+  const xw = wspd * Math.sin(rel);
+  const hw = wspd * Math.cos(rel);
+  const out = (id, text) => document.getElementById(id).textContent = text;
+  out("outComp", Math.round(Math.abs(hw)) + " kt " + (hw < -1e-9 ? "TW" : "HW") +
+    " · " + Math.round(Math.abs(xw)) + " kt " + (xw < 0 ? "L" : "R"));
+  const wca = Math.asin(Math.max(-1, Math.min(1, xw / tas)));
+  const gs = tas * Math.cos(wca) - hw;
+  if (Math.abs(xw) > tas + 1e-9 || gs <= 1e-9) {
+    out("outHdg", "—");
+    out("outGs", "—");
+    out("outWca", "Track cannot be held");
+    const c = document.getElementById("windCanvas");
+    c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    return;
+  }
+  const degrees = toDeg(wca);
+  const hdg = trk + degrees;
+  out("outHdg", pad3(hdg) + "°T");
+  out("outGs", Math.round(gs) + " kt");
+  out("outWca", Math.abs(degrees) < 0.05 ? "0.0° WCA / 0.0° Drift" :
+    (degrees > 0 ? "+" : "") + degrees.toFixed(1) + "° WCA / " +
+    Math.abs(degrees).toFixed(1) + "°" + (degrees > 0 ? "L" : "R") + " Drift");
   drawTriangle(trk, hdg, wdir, tas, wspd, gs);
 }
 
@@ -212,18 +214,36 @@ function drawTriangle(trk, hdg, wdir, tas, wspd, gs) {
 }
 
 function updateMach() {
-  const cas = Math.max(50, parseFloat(document.getElementById("casIn").value) || 280);
-  const alt = Math.max(0, parseFloat(document.getElementById("altIn").value) || 30000);
-  const sat = parseFloat(document.getElementById("satIn").value) ?? -45;
-  const tk = sat + 273.15;
-  const lss = 38.94 * Math.sqrt(Math.max(150, tk));
-  // Standard ATPL compressibility-adjusted TAS approximation
-  const rhoRatio = Math.pow(1 - (0.0065 * Math.min(36089, alt)) / 288.15, 4.256) * (288.15 / Math.max(150, tk));
-  const eas = cas * (1 - 0.0000005 * alt * (cas / 300));
-  const tas = eas / Math.sqrt(Math.max(0.15, rhoRatio));
-  const mach = tas / lss;
-  document.getElementById("outTasLss").textContent = `${Math.round(tas)} kt TAS · LSS ${Math.round(lss)} kt`;
-  document.getElementById("outMach").textContent = `M ${mach.toFixed(2)}`;
+  const read = id => {
+    const value = document.getElementById(id).value.trim();
+    return value === "" ? NaN : Number(value);
+  };
+  const cas = read("casIn"), alt = read("altIn"), sat = read("satIn");
+  const out = (tas, mach = "—") => {
+    document.getElementById("outTasLss").textContent = tas;
+    document.getElementById("outMach").textContent = mach;
+  };
+  if (![cas, alt, sat].every(Number.isFinite)) return out("Enter CAS, pressure altitude and SAT");
+  if (cas <= 0 || alt < -2000 || alt > 60000 || sat < -100 || sat > 60)
+    return out("Outside this training model's input range");
+
+  // ISA static pressure from pressure altitude in metres, through the lower stratosphere.
+  const g = 9.80665, R = 287.05287, gamma = 1.4, p0 = 101325, t0 = 288.15;
+  const h = alt * 0.3048, L = 0.0065, h11 = 11000, t11 = t0 - L * h11;
+  const kts = 1852 / 3600;
+  const exponent = g / (R * L);
+  const p = h <= h11 ? p0 * (1 - L * h / t0) ** exponent :
+    p0 * (t11 / t0) ** exponent * Math.exp(-g * (h - h11) / (R * t11));
+
+  // Subsonic isentropic pitot relation: CAS gives impact pressure at standard sea level.
+  const m0 = cas * kts / Math.sqrt(gamma * R * t0);
+  if (m0 >= 1) return out("Subsonic model only");
+  const a = (gamma - 1) / 2, b = gamma / (gamma - 1);
+  const qc = p0 * Math.expm1(b * Math.log1p(a * m0 * m0));
+  const m = Math.sqrt(Math.expm1(Math.log1p(qc / p) / b) / a);
+  if (m >= 1) return out("Subsonic model only");
+  const lss = Math.sqrt(gamma * R * (sat + 273.15)) / kts;
+  out(Math.round(m * lss) + " kt TAS · LSS " + Math.round(lss) + " kt", "M " + m.toFixed(2));
 }
 
 ["trk","tas","wdir","wspd"].forEach(id => document.getElementById(id).addEventListener("input", update));
